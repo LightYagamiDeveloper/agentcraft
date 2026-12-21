@@ -13,7 +13,7 @@
 //  - removing a finished worktree's directory never fails an operation (busy dirs are retried
 //    later) and never deletes anything outside the worktree root
 import { randomUUID } from 'node:crypto';
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import os from 'node:os';
 import path from 'node:path';
 import type { Ctx } from './context.js';

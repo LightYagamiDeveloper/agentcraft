@@ -1,5 +1,5 @@
 // Foreman entry point: `npm run start -- --backend sim|claude|codex [--repo <path>] [--speed N] ...`
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createTeam } from './agents/teams.js';

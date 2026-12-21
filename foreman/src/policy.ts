@@ -36,7 +36,7 @@
 //
 // Pure apart from realpath lookups (links that lead out of the worktree), so it can be table-tested.
 import { createHash } from 'node:crypto';
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import os from 'node:os';
 import path from 'node:path';
 import { GIT_REDIRECT_VARS } from './gitsafety.js';

@@ -6,7 +6,7 @@
 //
 // Two Foremen on one profile would both write state.json, so a second one is refused while the
 // first is alive (pid alive AND its port answers - a reused pid alone does not count).
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import net from 'node:net';
 import path from 'node:path';
 import { readJson, writeJsonAtomic } from './util/fsx.js';

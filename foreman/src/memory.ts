@@ -5,7 +5,7 @@
 //
 // Each file starts with a tiny front matter block (title/author/updated). Files the user drops in
 // or edits by hand are picked up too (title falls back to the first heading or the file name).
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import path from 'node:path';
 import type { Ctx } from './context.js';
 import type { MemoryEntry } from './protocol.js';

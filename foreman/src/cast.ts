@@ -1,6 +1,6 @@
 // The shared cast. Final colors/descriptions are owned by the art track in assets-src/cast.json
 // ({id,name,role,color,accent,description}[]); we read it if present and fall back to placeholders.
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import path from 'node:path';
 import type { AgentRole } from './protocol.js';
 

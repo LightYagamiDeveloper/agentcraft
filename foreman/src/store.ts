@@ -9,7 +9,7 @@
 //   <dir>/worktrees/<repo>/<wt> git worktrees for workers (see repos.ts)
 //
 // state.json is written atomically (temp + fsync + rename), debounced, and flushed on exit.
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import path from 'node:path';
 import type { Agent, Decision, FeedItem, Goal, LogEntry, Repo, Task } from './protocol.js';
 import { ensureDir, readJson, writeJsonAtomic } from './util/fsx.js';

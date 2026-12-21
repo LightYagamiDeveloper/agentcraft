@@ -1,7 +1,7 @@
 // Foreman core: owns all state, composes the subsystems, applies user intents and exposes the
 // primitives backends (sim / claude) use to drive agents. Transport-agnostic: the WS server feeds
 // it ClientMessages and subscribes to outbound protocol messages.
-import { fsx } from '../src/util/fsx.js';
+import { fsx } from './util/fsx.js';
 import path from 'node:path';
 import { MessageBus } from './bus.js';
 import { loadCast, type CastMember } from './cast.js';
