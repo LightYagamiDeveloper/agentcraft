@@ -27,8 +27,7 @@ touches your branch without that click, and nothing is ever pushed.
 
 Close the game and the agents keep working. Open it again and the studio catches up.
 
-<details>
-<summary><b>Contents</b></summary>
+## Contents
 
 - [How a goal plays out](#how-a-goal-plays-out)
 - [Meet the team](#meet-the-team)
@@ -45,8 +44,6 @@ Close the game and the agents keep working. Open it again and the studio catches
 - [Contributing and security](#contributing-and-security)
 - [Credits](#credits)
 - [License](#license)
-
-</details>
 
 <br>
 
