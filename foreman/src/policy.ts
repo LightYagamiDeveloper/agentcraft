@@ -982,8 +982,12 @@ function mentionsSafetyVars(cmd: string): boolean {
 }
 
 /** GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...: point git at another repository (gitsafety.ts) */
-// eslint-disable-next-line security-node/non-literal-reg-expr, security/detect-non-literal-regexp -- regex built from controlled internal input, not untrusted user data
-const REDIRECT_VAR_RE = new RegExp(`\\b(${GIT_REDIRECT_VARS.join('|')})\\b`, 'i'); // nosemgrep -- regex built from controlled internal input, not untrusted user data
+const REDIRECT_VAR_NAMES = new Set<string>(GIT_REDIRECT_VARS);
+
+/** The first redirect variable mentioned in the command, if any (word-boundary match, case-insensitive). */
+function redirectVar(command: string): string | undefined {
+  return command.split(/[^A-Za-z0-9_]+/).find((tok) => REDIRECT_VAR_NAMES.has(tok.toUpperCase()));
+}
 const REDIRECT_REASON = "points git at another repository, work tree or index (it could move the user's checked-out branch)";
 
 /** `.git` (and the spellings Windows treats as `.git`: `.git.`, `.git `, the 8.3 name `GIT~1`) */
@@ -1984,8 +1988,8 @@ function classifyCommand(command: string, vcwd: string, parent: Env): J {
   const outer = extractSubst(text, substs);
   let j = ok('safe command inside the worktree', true);
   // GIT_DIR=<the user's .git> git commit, export GIT_WORK_TREE=..., read GIT_INDEX_FILE, ...
-  const redirect = REDIRECT_VAR_RE.exec(command);
-  if (redirect) j = merge(j, exact(env, `${redirect[1]!.toUpperCase()} ${REDIRECT_REASON}`));
+  const redirect = redirectVar(command);
+  if (redirect) j = merge(j, exact(env, `${redirect.toUpperCase()} ${REDIRECT_REASON}`));
   let cwd = vcwd;
   let prevOut = false;
   let prevEcho: string | undefined;

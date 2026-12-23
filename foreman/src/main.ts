@@ -13,7 +13,10 @@ import { claimRunFiles, homeRunFile, liveOwner, profileRunFile, releaseRunFiles 
 import { isInsideOrEqual } from './util/fsx.js';
 
 async function createDemoRepo(cfg: Config, dir: string): Promise<void> {
-  const mod = (await import(pathToFileURL(path.join(cfg.projectRoot, 'sandbox', 'create-demo.mjs')).href)) as {
+  const script = path.join(cfg.projectRoot, 'sandbox', 'create-demo.mjs');
+  // only ever import the demo script from inside the project
+  if (!isInsideOrEqual(script, cfg.projectRoot)) throw new Error(`refusing to import ${script}`);
+  const mod = (await import(pathToFileURL(script).href)) as {
     createDemo: (o: { dir: string; force?: boolean; quiet?: boolean }) => { dir: string; head: string };
   };
   mod.createDemo({ dir, force: true, quiet: true });
@@ -103,14 +106,14 @@ export async function main(argv: string[]): Promise<void> {
       if (d.trim() === 'q') void shutdown('quit');
     });
   }
-  process.on('uncaughtException', (e) => log.error(`uncaught: ${e.stack ?? e}`));
-  process.on('unhandledRejection', (e) => log.error(`unhandled rejection: ${(e as Error)?.stack ?? e}`));
+  process.on('uncaughtException', (e) => { log.error(`uncaught: ${e.stack ?? e}`); });
+  process.on('unhandledRejection', (e) => { log.error(`unhandled rejection: ${(e as Error)?.stack ?? e}`); });
 
   await foreman.start(backend);
   if (backend instanceof SimBackend && (cfg.autostart || cfg.goal)) {
     await backend.autostart(cfg.goal ?? DEFAULT_SIM_GOAL);
   } else if (cfg.goal) {
-    await foreman.submitGoal(cfg.goal).catch((e) => log.error(`goal: ${(e as Error).message}`));
+    await foreman.submitGoal(cfg.goal).catch((e) => { log.error(`goal: ${(e as Error).message}`); });
   }
 }
 

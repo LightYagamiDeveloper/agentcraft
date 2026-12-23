@@ -299,8 +299,8 @@ export class RepoManager {
   startPolling(intervalMs = 10_000): void {
     this.stopPolling();
     this.pollTimer = setInterval(() => {
-      for (const r of this.repos) this.pollStatus(r.id).catch((e) => this.ctx.log.debug(`poll ${r.id}: ${(e as Error).message}`));
-      this.sweepPendingRemovals().catch((e) => this.ctx.log.debug(`sweep: ${(e as Error).message}`));
+      for (const r of this.repos) this.pollStatus(r.id).catch((e) => { this.ctx.log.debug(`poll ${r.id}: ${(e as Error).message}`); });
+      this.sweepPendingRemovals().catch((e) => { this.ctx.log.debug(`sweep: ${(e as Error).message}`); });
     }, intervalMs);
     this.pollTimer.unref?.();
   }
@@ -317,7 +317,7 @@ export class RepoManager {
     if (this.refreshTimers.has(repoId)) return;
     const t = setTimeout(() => {
       this.refreshTimers.delete(repoId);
-      this.refresh(repoId).catch((e) => this.ctx.log.warn(`refresh ${repoId}: ${(e as Error).message}`));
+      this.refresh(repoId).catch((e) => { this.ctx.log.warn(`refresh ${repoId}: ${(e as Error).message}`); });
     }, delayMs);
     t.unref?.();
     this.refreshTimers.set(repoId, t);
@@ -529,7 +529,7 @@ export class RepoManager {
     }
     // HEAD is elsewhere: commit a snapshot of the working tree onto the agent's branch
     this.ctx.log.warn(`worktree ${w.id} is on ${v.head || 'a detached HEAD'}, not ${w.branch}: committing a snapshot onto ${w.branch}`);
-    const tmpIndex = path.join(os.tmpdir(), `agentcraft-index-${process.pid}-${Math.random().toString(36).slice(2)}`);
+    const tmpIndex = path.join(os.tmpdir(), `agentcraft-index-${process.pid}-${randomUUID()}`);
     const env = { GIT_INDEX_FILE: tmpIndex };
     try {
       await git(w.path, ['read-tree', ref], { env });

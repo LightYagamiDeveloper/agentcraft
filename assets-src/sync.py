@@ -39,9 +39,9 @@ DST_DEFAULT = HERE.parent / "mod" / "src" / "main" / "resources" / "assets"
 def digest_bytes(b: bytes) -> str:
     # Non-security content digest for sync/change detection.
     try:
-        return hashlib.sha1(b, usedforsecurity=False).hexdigest()
+        return hashlib.sha256(b, usedforsecurity=False).hexdigest()
     except TypeError:
-        return hashlib.sha1(b).hexdigest()
+        return hashlib.sha256(b).hexdigest()
 
 
 def is_lang(rel: str) -> bool:
