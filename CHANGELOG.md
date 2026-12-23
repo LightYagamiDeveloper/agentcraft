@@ -6,6 +6,11 @@ This fork does not publish its own versioned releases.
 
 ## [Unreleased]
 
+### Added
+
+- README: indice dei contenuti e sezioni Contributing and security e Credits al progetto originale.
+- Modelli di issue (bug, feature) e di pull request in `.github/`.
+
 ## [2026-11-21]
 
 ### Changed

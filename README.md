@@ -27,6 +27,24 @@ touches your branch without that click, and nothing is ever pushed.
 
 Close the game and the agents keep working. Open it again and the studio catches up.
 
+## Contents
+
+- [How a goal plays out](#how-a-goal-plays-out)
+- [Meet the team](#meet-the-team)
+- [The studio](#the-studio)
+- [Proven with real agents](#proven-with-real-agents)
+- [Safe on real repos](#safe-on-real-repos)
+- [Quick start](#quick-start)
+- [Controls](#controls)
+- [How it works](#how-it-works)
+- [Costs](#costs)
+- [Project layout](#project-layout)
+- [Development](#development)
+- [Status](#status)
+- [Contributing and security](#contributing-and-security)
+- [Credits](#credits)
+- [License](#license)
+
 <br>
 
 ## How a goal plays out
@@ -363,7 +381,20 @@ AgentCraft is young and has been used by one person on one machine. Today it is:
 - **Run through the development client** (`gradlew runClient`). A regular mod release for normal
   launchers is planned.
 
-Issues and ideas are welcome.
+<br>
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and the pull request rules.
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+<br>
+
+## Credits
+
+AgentCraft was created by [blendi-remade](https://github.com/blendi-remade/agentcraft). This
+repository is a fork that continues it: thanks to the original author and to everyone who
+contributed upstream.
 
 <br>
 
