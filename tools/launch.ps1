@@ -144,8 +144,8 @@ function Install-NodeDependency([string]$Dir, [string]$Name) {
     $log = Join-Path $L.Logs "npm-$Name.log"
     $verb = 'install'
     if (Test-Path $lock) { $verb = 'ci' }
-    if ($DryRun) { Write-Kv 'would run' "npm $verb in $Name/ ($why)" 'Yellow'; return }
-    Write-Kv 'setup' "npm $verb in $Name/ ($why; log $log) ..." 'Yellow'
+    if ($DryRun) { Write-Kv 'would run' "npm $verb in $Name/ ($why)"; return }
+    Write-Kv 'setup' "npm $verb in $Name/ ($why; log $log) ..."
     $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"npm $verb --no-audit --no-fund`"" -WorkingDirectory $Dir -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err" -Wait -PassThru
     if ($p.ExitCode -ne 0) { Fail "npm $verb failed in $Name/ (exit $($p.ExitCode))" ((Get-LogTail $log 10) + (Get-LogTail "$log.err" 15)) }
 }
@@ -172,7 +172,7 @@ if ($live) {
     $startedByUs = $own -and ([int]$own.pid -eq [int]$live.pid) -and (Test-SameProc ([int]$own.pid) $own.startTime)
     $by = 'started by an earlier launch.ps1'
     if (-not $startedByUs) { $by = 'not started by launch.ps1; stop.ps1 leaves it alone' }
-    Write-Kv 'reusing' "pid $($live.pid)  ws://127.0.0.1:$fmPort  backend $($live.backend)  ($by)" 'Green'
+    Write-Kv 'reusing' "pid $($live.pid)  ws://127.0.0.1:$fmPort  backend $($live.backend)  ($by)"
     if ($portGiven -and $fmPort -ne $Port) { Write-Warn2 "-Port $Port ignored: profile '$ForemanProfile' is already served on $fmPort" }
     if ($live.backend -and $live.backend -ne $Backend) { Write-Warn2 "profile '$ForemanProfile' runs the $($live.backend) backend (asked for $Backend); stop it first to switch" }
     if ($Reset -or $showcaseOn -or $repoPaths.Count) {
@@ -186,7 +186,7 @@ if ($live) {
     if ($own -and $startedByUs) { $fmInfo.log = $own.log }
 } elseif ($NoForeman) {
     $fmPort = $Port
-    Write-Kv 'skipped' "-NoForeman: the game will look for a Foreman on port $fmPort" 'DarkGray'
+    Write-Kv 'skipped' "-NoForeman: the game will look for a Foreman on port $fmPort"
     $fmInfo = [ordered]@{ started = $false; reused = $false; pid = $null; port = $fmPort; profile = $ForemanProfile; home = $AgentHome }
 } else {
     $fmPort = $Port
@@ -219,7 +219,7 @@ if ($live) {
     if ($UseClaudeLogin) { $fargs += '--use-claude-login' }
     if ($ForemanArgs) { $fargs += $ForemanArgs }
     if ($DryRun) {
-        Write-Kv 'would run' ("node " + (Join-CmdArg $fargs) + "   (in foreman/)") 'Yellow'
+        Write-Kv 'would run' ("node " + (Join-CmdArg $fargs) + "   (in foreman/)")
         $fmInfo = [ordered]@{ started = $false; reused = $false; dryRun = $true; pid = $null; port = $Port; backend = $Backend; profile = $ForemanProfile; home = $AgentHome; args = $fargs }
     } else {
     $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
@@ -245,7 +245,7 @@ if ($live) {
         Stop-OwnTree $bg.pid $bg.start | Out-Null
         Fail "the Foreman did not come up (see $fmLog)" ((Get-LogTail $fmLog 15) + (Get-LogTail $fmErr 15))
     }
-    Write-Kv 'running' ("ws://127.0.0.1:$Port  ready in {0:N1} s" -f ((Get-Date) - $t0).TotalSeconds) 'Green'
+    Write-Kv 'running' ("ws://127.0.0.1:$Port  ready in {0:N1} s" -f ((Get-Date) - $t0).TotalSeconds)
     }
 }
 if ($fmInfo.log) { Write-Kv 'log' $fmInfo.log }
@@ -261,11 +261,9 @@ if (-not ($DryRun -and -not $fmInfo.reused) -and (-not $NoForeman -or (Test-Port
     try { $st = $stJson | ConvertFrom-Json } catch { $st = $null }
     if ($st -and $st.ok) {
         $f = $st.foreman
-        $authColor = 'Green'
-        if ($f.auth -eq 'failed') { $authColor = 'Red' } elseif ($f.auth -ne 'ok') { $authColor = 'Yellow' }
         $line = "$($f.backend), auth $($f.auth)"
         if ($f.message) { $line += " - $($f.message)" }
-        Write-Kv 'status' $line $authColor
+        Write-Kv 'status' $line
         $decs = @($st.openDecisions).Count
         $what = "$($st.activeAgents)/$($st.agents) agents on shift, $($st.tasks) tasks, $decs open decisions"
         if ($f.showcase) { $what += ', showcase held' }
@@ -307,7 +305,7 @@ if (-not $liveGame) {
 }
 
 if ($liveGame) {
-    Write-Kv 'running' "already running: pid $($liveGame.gamePid)  DevBridge :$($liveGame.devPort)  (one client per checkout)" 'Green'
+    Write-Kv 'running' "already running: pid $($liveGame.gamePid)  DevBridge :$($liveGame.devPort)  (one client per checkout)"
     if ([int]$liveGame.foremanPort -ne $fmPort) { Write-Warn2 "it was launched against Foreman port $($liveGame.foremanPort), not ${fmPort}: tools\stop.ps1 -Game, then launch again" }
     if ([int]$liveGame.devPort -ne $DevPort) { Write-Warn2 "its DevBridge is on $($liveGame.devPort) (asked for $DevPort)" }
     $gameInfo = [ordered]@{ started = $false; reused = $true; gamePid = $liveGame.gamePid; wrapperPid = $liveGame.wrapperPid; devPort = [int]$liveGame.devPort; foremanPort = [int]$liveGame.foremanPort; log = $liveGame.log }
@@ -345,7 +343,7 @@ if ($liveGame) {
     # (no user text), quoted per argument and passed verbatim
     $inner = Join-CmdArg (@((Join-Path $L.Mod 'gradlew.bat')) + $gargs)
     if ($DryRun) {
-        Write-Kv 'would run' "cmd /d /s /c `"$inner`"   (in mod/)" 'Yellow'
+        Write-Kv 'would run' "cmd /d /s /c `"$inner`"   (in mod/)"
         foreach ($k in ($gameEnv.Keys | Sort-Object)) { Write-Kv '  env' "$k=$($gameEnv[$k])" }
         $summary.game = [ordered]@{ started = $false; dryRun = $true; command = $inner; env = $gameEnv; devPort = $DevPort; foremanPort = $fmPort }
         $summary.ok = $true
@@ -366,7 +364,7 @@ Save-Summary
 if ($NoWait -and $gameInfo.started) {
     $summary.ok = $true
     Save-Summary
-    Write-Kv 'note' "-NoWait: not waiting for the world (node tools\devcli.mjs wait --port $DevPort)" 'DarkGray'
+    Write-Kv 'note' "-NoWait: not waiting for the world (node tools\devcli.mjs wait --port $DevPort)"
     exit 0
 }
 
@@ -401,7 +399,7 @@ while ((Get-Date) -lt $deadline) {
             $ready = $true
             $w = ''
             if ($ws.world) { $w = "world '$($ws.world.name)'" }
-            Write-Kv 'ready' ("{0}  {1} fps  in {2:N0} s" -f $w, $ws.fps, ((Get-Date) - $t0).TotalSeconds) 'Green'
+            Write-Kv 'ready' ("{0}  {1} fps  in {2:N0} s" -f $w, $ws.fps, ((Get-Date) - $t0).TotalSeconds)
             $gameInfo.ready = $true
             break
         }
@@ -411,7 +409,7 @@ while ((Get-Date) -lt $deadline) {
     }
     if (((Get-Date) - $lastNote).TotalSeconds -ge 15) {
         $lastNote = Get-Date
-        Write-Kv '...' ("waiting for the world ({0:N0} s)" -f ((Get-Date) - $gStartT).TotalSeconds) 'DarkGray'
+        Write-Kv '...' ("waiting for the world ({0:N0} s)" -f ((Get-Date) - $gStartT).TotalSeconds)
     }
     Start-Sleep -Milliseconds 1000
 }

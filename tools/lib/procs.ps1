@@ -315,9 +315,8 @@ function Get-LiveForeman([string]$AgentHome, [string]$ProfileName) {
 # --- console -----------------------------------------------------------------------------------
 
 function Write-Head([string]$Text) { Write-Output ''; Write-Output $Text }
-function Write-Kv([string]$Key, [string]$Value, [string]$Color = 'Gray') {
-    Write-Output ('  {0,-10} ' -f $Key)
-    Write-Output $Value -ForegroundColor $Color
+function Write-Kv([string]$Key, [string]$Value) {
+    Write-Output ('  {0,-10} {1}' -f $Key, $Value)
 }
 function Write-Warn2([string]$Text) { Write-Output "  ! $Text" }
 function Write-Fail([string]$Text) { Write-Output "  x $Text" }
