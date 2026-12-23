@@ -70,8 +70,8 @@ function Save-Summary {
 function Fail([string]$Message, [string[]]$Tail) {
     Write-Fail $Message
     if ($Tail) {
-        Write-Host '  --- log tail ---' -ForegroundColor DarkGray
-        foreach ($l in $Tail) { Write-Host "  $l" -ForegroundColor DarkGray }
+        Write-Output '  --- log tail ---'
+        foreach ($l in $Tail) { Write-Output "  $l" }
     }
     $summary.error = $Message
     Save-Summary
@@ -119,9 +119,9 @@ foreach ($r in @($Repo | Where-Object { $_ })) {
 }
 New-Item -ItemType Directory -Force $L.Logs, $L.Run | Out-Null
 
-Write-Host ''
-Write-Host 'AgentCraft' -ForegroundColor Cyan -NoNewline
-if ($Dev) { Write-Host '  (dev: muted, no focus, no toasts)' -ForegroundColor DarkGray } else { Write-Host '' }
+Write-Output ''
+Write-Output 'AgentCraft'
+if ($Dev) { Write-Output '  (dev: muted, no focus, no toasts)' } else { Write-Output '' }
 Write-Kv 'checkout' $Root
 Write-Kv 'home' "$AgentHome  (profile $ForemanProfile)"
 
@@ -134,7 +134,7 @@ if ([int]($nodeVer.TrimStart('v').Split('.')[0]) -lt 22) { Fail "Node.js 22+ is 
 
 # npm dependencies: installed when node_modules is missing (first run) or older than the lockfile
 # (after a pull that changed dependencies). Never while something of ours may be using them.
-function Install-NodeDeps([string]$Dir, [string]$Name) {
+function Install-NodeDependency([string]$Dir, [string]$Name) {
     $lock = Join-Path $Dir 'package-lock.json'
     $stamp = Join-Path $Dir 'node_modules\.package-lock.json'
     $why = $null
@@ -149,13 +149,13 @@ function Install-NodeDeps([string]$Dir, [string]$Name) {
     $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"npm $verb --no-audit --no-fund`"" -WorkingDirectory $Dir -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err" -Wait -PassThru
     if ($p.ExitCode -ne 0) { Fail "npm $verb failed in $Name/ (exit $($p.ExitCode))" ((Get-LogTail $log 10) + (Get-LogTail "$log.err" 15)) }
 }
-Install-NodeDeps $L.Tools 'tools'
+Install-NodeDependency $L.Tools 'tools'
 
 if (-not $NoGame) {
     $javaExe = 'java'
     if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) { $javaExe = Join-Path $env:JAVA_HOME 'bin\java.exe' }
     $jv = ''
-    try { $jv = (& $env:ComSpec /d /c "`"$javaExe`" -version 2>&1" | Select-Object -First 1) } catch {}
+    try { $jv = (& $env:ComSpec /d /c "`"$javaExe`" -version 2>&1" | Select-Object -First 1) } catch { Write-Verbose "java -version non eseguibile: $_" }
     if ($jv -notmatch 'version "(\d+)') { Fail "Java 25 is required (https://adoptium.net, Temurin 25). Could not run '$javaExe -version'." }
     if ([int]$Matches[1] -lt 25) { Fail "Java 25 is required for Minecraft 26.3 (found: $jv). Set JAVA_HOME to a JDK 25." }
 }
@@ -204,7 +204,7 @@ if ($live) {
     if ($busy.Count -and (Test-Path (Join-Path $L.Foreman 'node_modules'))) {
         Write-Warn2 "not checking foreman/ dependencies: Foreman '$($busy[0].profile)' of this checkout is running on them"
     } else {
-        Install-NodeDeps $L.Foreman 'foreman'
+        Install-NodeDependency $L.Foreman 'foreman'
     }
     $fargs = @('--import', 'tsx', 'src/main.ts', '--backend', $Backend, '--profile', $ForemanProfile, '--home', $AgentHome, '--port', [string]$Port)
     if ($showcaseOn) {
@@ -219,7 +219,7 @@ if ($live) {
     if ($UseClaudeLogin) { $fargs += '--use-claude-login' }
     if ($ForemanArgs) { $fargs += $ForemanArgs }
     if ($DryRun) {
-        Write-Kv 'would run' ("node " + (Join-CmdArgs $fargs) + "   (in foreman/)") 'Yellow'
+        Write-Kv 'would run' ("node " + (Join-CmdArg $fargs) + "   (in foreman/)") 'Yellow'
         $fmInfo = [ordered]@{ started = $false; reused = $false; dryRun = $true; pid = $null; port = $Port; backend = $Backend; profile = $ForemanProfile; home = $AgentHome; args = $fargs }
     } else {
     $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
@@ -258,7 +258,7 @@ if (-not ($DryRun -and -not $fmInfo.reused) -and (-not $NoForeman -or (Test-Port
     if ($showcaseOn) { $statusArgs += @('--wait-showcase', '240') }
     $stJson = (& $node.Source @statusArgs 2>$null) | Out-String
     $st = $null
-    try { $st = $stJson | ConvertFrom-Json } catch {}
+    try { $st = $stJson | ConvertFrom-Json } catch { $st = $null }
     if ($st -and $st.ok) {
         $f = $st.foreman
         $authColor = 'Green'
@@ -286,8 +286,8 @@ $gameRunFile = Get-GameRunFile $L
 if ($NoGame) {
     $summary.ok = $true
     Save-Summary
-    Write-Host ''
-    Write-Host "Stop:  tools\stop.ps1 -Foreman" -ForegroundColor DarkGray
+    Write-Output ''
+    Write-Output "Stop:  tools\stop.ps1 -Foreman"
     exit 0
 }
 
@@ -343,7 +343,7 @@ if ($liveGame) {
     }
     # cmd.exe /s /c "<gradlew.bat> args": a .bat cannot be spawned directly; the arguments are fixed
     # (no user text), quoted per argument and passed verbatim
-    $inner = Join-CmdArgs (@((Join-Path $L.Mod 'gradlew.bat')) + $gargs)
+    $inner = Join-CmdArg (@((Join-Path $L.Mod 'gradlew.bat')) + $gargs)
     if ($DryRun) {
         Write-Kv 'would run' "cmd /d /s /c `"$inner`"   (in mod/)" 'Yellow'
         foreach ($k in ($gameEnv.Keys | Sort-Object)) { Write-Kv '  env' "$k=$($gameEnv[$k])" }
@@ -396,7 +396,7 @@ while ((Get-Date) -lt $deadline) {
         $remaining = [int][Math]::Max(10, ($deadline - (Get-Date)).TotalSeconds)
         $wj = (& $node.Source (Join-Path $L.Tools 'devcli.mjs') wait --port $DevPort --timeout $remaining 2>$null) | Out-String
         $ws = $null
-        try { $ws = $wj | ConvertFrom-Json } catch {}
+        try { $ws = $wj | ConvertFrom-Json } catch { $ws = $null }
         if ($ws -and $ws.ok) {
             $ready = $true
             $w = ''
@@ -422,10 +422,10 @@ $summary.game = $gameInfo
 $summary.ok = $true
 Save-Summary
 
-Write-Host ''
-Write-Host 'Running.' -ForegroundColor Green
-Write-Host "  stop all      tools\stop.ps1            (game: quits + saves; Foreman: Ctrl+Break, state saved)" -ForegroundColor DarkGray
-Write-Host "  stop game     tools\stop.ps1 -Game      (or just close the window; agents keep working)" -ForegroundColor DarkGray
-Write-Host "  terminal UI   cd foreman; npm run tui -- --port $fmPort" -ForegroundColor DarkGray
-Write-Host "  dev bridge    node tools\devcli.mjs state --port $DevPort" -ForegroundColor DarkGray
+Write-Output ''
+Write-Output 'Running.'
+Write-Output "  stop all      tools\stop.ps1            (game: quits + saves; Foreman: Ctrl+Break, state saved)"
+Write-Output "  stop game     tools\stop.ps1 -Game      (or just close the window; agents keep working)"
+Write-Output "  terminal UI   cd foreman; npm run tui -- --port $fmPort"
+Write-Output "  dev bridge    node tools\devcli.mjs state --port $DevPort"
 exit 0
