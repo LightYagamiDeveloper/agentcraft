@@ -10,7 +10,6 @@
 [![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-8fa98b)](https://www.minecraft.net)
 [![Fabric](https://img.shields.io/badge/mod%20loader-Fabric-d97757)](https://fabricmc.net)
 [![Claude Agent SDK](https://img.shields.io/badge/agents-Claude%20Agent%20SDK-2fa3a0)](https://code.claude.com/docs/en/agent-sdk/overview)
-[![Tests](https://img.shields.io/badge/tests-548%20passing-3b2a20)](foreman/test)
 
 <img src="docs/img/readme/hero.jpg" alt="The AgentCraft HQ at golden hour" width="100%">
 
@@ -179,7 +178,7 @@ Minecraft: Java Edition.
 Then:
 
 ```powershell
-git clone https://github.com/blendi-remade/agentcraft
+git clone https://github.com/LightYagamiDeveloper/agentcraft
 cd agentcraft
 
 tools\launch.ps1 -Backend sim                    # try it first: a simulated team, no API usage
@@ -329,7 +328,7 @@ uses. Their monitors show tokens per turn instead of dollars.
 
 | Path | What lives there |
 |---|---|
-| [`foreman/`](foreman) | The orchestrator: agents, task graph, memory, decisions, git safety, 482 tests |
+| [`foreman/`](foreman) | The orchestrator: agents, task graph, memory, decisions, git safety, with its Vitest suite |
 | [`mod/`](mod) | The Fabric mod: HQ builder, agents, displays, screens, HUD |
 | [`assets-src/`](assets-src) | Scripts that generate every skin, block texture and UI sprite |
 | [`tools/`](tools) | Launcher, stop script, DevBridge CLI, screenshot and QA runner |
@@ -340,7 +339,8 @@ uses. Their monitors show tokens per turn instead of dollars.
 ## Development
 
 ```powershell
-cd foreman; npm test                       # 482 tests
+cd foreman; npm test                       # Vitest suite
+cd foreman; npm run check                  # typecheck + test + protocol doc
 cd mod; .\gradlew.bat build                # the mod
 node tools/qa.mjs --home .agentcraft-home  # capture the 10 shot QA gallery
 ```
@@ -348,7 +348,7 @@ node tools/qa.mjs --home .agentcraft-home  # capture the 10 shot QA gallery
 Every visual in this README was captured in game through the **DevBridge**, a small localhost API in
 the mod that scripts use to move the camera and take screenshots. Start with
 [mod/DEV.md](mod/DEV.md) and [mod/FEATURES.md](mod/FEATURES.md) for the mod,
-[foreman/README.md](foreman/README.md) for the orchestrator and [docs/QA.md](docs/QA.md) for the
+[foreman/README.md](foreman/README.md) for the orchestrator, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the architecture overview and [docs/QA.md](docs/QA.md) for the
 screenshot suite.
 
 <br>
