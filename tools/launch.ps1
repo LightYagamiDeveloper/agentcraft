@@ -70,8 +70,8 @@ function Save-Summary {
 function Fail([string]$Message, [string[]]$Tail) {
     Write-Fail $Message
     if ($Tail) {
-        Write-Host '  --- log tail ---' -ForegroundColor DarkGray
-        foreach ($l in $Tail) { Write-Host "  $l" -ForegroundColor DarkGray }
+        Write-Output '  --- log tail ---'
+        foreach ($l in $Tail) { Write-Output "  $l" }
     }
     $summary.error = $Message
     Save-Summary
@@ -119,9 +119,9 @@ foreach ($r in @($Repo | Where-Object { $_ })) {
 }
 New-Item -ItemType Directory -Force $L.Logs, $L.Run | Out-Null
 
-Write-Host ''
-Write-Host 'AgentCraft' -ForegroundColor Cyan -NoNewline
-if ($Dev) { Write-Host '  (dev: muted, no focus, no toasts)' -ForegroundColor DarkGray } else { Write-Host '' }
+Write-Output ''
+Write-Output 'AgentCraft'
+if ($Dev) { Write-Output '  (dev: muted, no focus, no toasts)' } else { Write-Output '' }
 Write-Kv 'checkout' $Root
 Write-Kv 'home' "$AgentHome  (profile $ForemanProfile)"
 
@@ -134,7 +134,7 @@ if ([int]($nodeVer.TrimStart('v').Split('.')[0]) -lt 22) { Fail "Node.js 22+ is 
 
 # npm dependencies: installed when node_modules is missing (first run) or older than the lockfile
 # (after a pull that changed dependencies). Never while something of ours may be using them.
-function Install-NodeDeps([string]$Dir, [string]$Name) {
+function Install-NodeDependency([string]$Dir, [string]$Name) {
     $lock = Join-Path $Dir 'package-lock.json'
     $stamp = Join-Path $Dir 'node_modules\.package-lock.json'
     $why = $null
@@ -144,18 +144,18 @@ function Install-NodeDeps([string]$Dir, [string]$Name) {
     $log = Join-Path $L.Logs "npm-$Name.log"
     $verb = 'install'
     if (Test-Path $lock) { $verb = 'ci' }
-    if ($DryRun) { Write-Kv 'would run' "npm $verb in $Name/ ($why)" 'Yellow'; return }
-    Write-Kv 'setup' "npm $verb in $Name/ ($why; log $log) ..." 'Yellow'
+    if ($DryRun) { Write-Kv 'would run' "npm $verb in $Name/ ($why)"; return }
+    Write-Kv 'setup' "npm $verb in $Name/ ($why; log $log) ..."
     $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"npm $verb --no-audit --no-fund`"" -WorkingDirectory $Dir -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err" -Wait -PassThru
     if ($p.ExitCode -ne 0) { Fail "npm $verb failed in $Name/ (exit $($p.ExitCode))" ((Get-LogTail $log 10) + (Get-LogTail "$log.err" 15)) }
 }
-Install-NodeDeps $L.Tools 'tools'
+Install-NodeDependency $L.Tools 'tools'
 
 if (-not $NoGame) {
     $javaExe = 'java'
     if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) { $javaExe = Join-Path $env:JAVA_HOME 'bin\java.exe' }
     $jv = ''
-    try { $jv = (& $env:ComSpec /d /c "`"$javaExe`" -version 2>&1" | Select-Object -First 1) } catch {}
+    try { $jv = (& $env:ComSpec /d /c "`"$javaExe`" -version 2>&1" | Select-Object -First 1) } catch { Write-Verbose "java -version non eseguibile: $_" }
     if ($jv -notmatch 'version "(\d+)') { Fail "Java 25 is required (https://adoptium.net, Temurin 25). Could not run '$javaExe -version'." }
     if ([int]$Matches[1] -lt 25) { Fail "Java 25 is required for Minecraft 26.3 (found: $jv). Set JAVA_HOME to a JDK 25." }
 }
@@ -172,7 +172,7 @@ if ($live) {
     $startedByUs = $own -and ([int]$own.pid -eq [int]$live.pid) -and (Test-SameProc ([int]$own.pid) $own.startTime)
     $by = 'started by an earlier launch.ps1'
     if (-not $startedByUs) { $by = 'not started by launch.ps1; stop.ps1 leaves it alone' }
-    Write-Kv 'reusing' "pid $($live.pid)  ws://127.0.0.1:$fmPort  backend $($live.backend)  ($by)" 'Green'
+    Write-Kv 'reusing' "pid $($live.pid)  ws://127.0.0.1:$fmPort  backend $($live.backend)  ($by)"
     if ($portGiven -and $fmPort -ne $Port) { Write-Warn2 "-Port $Port ignored: profile '$ForemanProfile' is already served on $fmPort" }
     if ($live.backend -and $live.backend -ne $Backend) { Write-Warn2 "profile '$ForemanProfile' runs the $($live.backend) backend (asked for $Backend); stop it first to switch" }
     if ($Reset -or $showcaseOn -or $repoPaths.Count) {
@@ -186,7 +186,7 @@ if ($live) {
     if ($own -and $startedByUs) { $fmInfo.log = $own.log }
 } elseif ($NoForeman) {
     $fmPort = $Port
-    Write-Kv 'skipped' "-NoForeman: the game will look for a Foreman on port $fmPort" 'DarkGray'
+    Write-Kv 'skipped' "-NoForeman: the game will look for a Foreman on port $fmPort"
     $fmInfo = [ordered]@{ started = $false; reused = $false; pid = $null; port = $fmPort; profile = $ForemanProfile; home = $AgentHome }
 } else {
     $fmPort = $Port
@@ -204,7 +204,7 @@ if ($live) {
     if ($busy.Count -and (Test-Path (Join-Path $L.Foreman 'node_modules'))) {
         Write-Warn2 "not checking foreman/ dependencies: Foreman '$($busy[0].profile)' of this checkout is running on them"
     } else {
-        Install-NodeDeps $L.Foreman 'foreman'
+        Install-NodeDependency $L.Foreman 'foreman'
     }
     $fargs = @('--import', 'tsx', 'src/main.ts', '--backend', $Backend, '--profile', $ForemanProfile, '--home', $AgentHome, '--port', [string]$Port)
     if ($showcaseOn) {
@@ -219,7 +219,7 @@ if ($live) {
     if ($UseClaudeLogin) { $fargs += '--use-claude-login' }
     if ($ForemanArgs) { $fargs += $ForemanArgs }
     if ($DryRun) {
-        Write-Kv 'would run' ("node " + (Join-CmdArgs $fargs) + "   (in foreman/)") 'Yellow'
+        Write-Kv 'would run' ("node " + (Join-CmdArg $fargs) + "   (in foreman/)")
         $fmInfo = [ordered]@{ started = $false; reused = $false; dryRun = $true; pid = $null; port = $Port; backend = $Backend; profile = $ForemanProfile; home = $AgentHome; args = $fargs }
     } else {
     $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
@@ -245,7 +245,7 @@ if ($live) {
         Stop-OwnTree $bg.pid $bg.start | Out-Null
         Fail "the Foreman did not come up (see $fmLog)" ((Get-LogTail $fmLog 15) + (Get-LogTail $fmErr 15))
     }
-    Write-Kv 'running' ("ws://127.0.0.1:$Port  ready in {0:N1} s" -f ((Get-Date) - $t0).TotalSeconds) 'Green'
+    Write-Kv 'running' ("ws://127.0.0.1:$Port  ready in {0:N1} s" -f ((Get-Date) - $t0).TotalSeconds)
     }
 }
 if ($fmInfo.log) { Write-Kv 'log' $fmInfo.log }
@@ -258,14 +258,12 @@ if (-not ($DryRun -and -not $fmInfo.reused) -and (-not $NoForeman -or (Test-Port
     if ($showcaseOn) { $statusArgs += @('--wait-showcase', '240') }
     $stJson = (& $node.Source @statusArgs 2>$null) | Out-String
     $st = $null
-    try { $st = $stJson | ConvertFrom-Json } catch {}
+    try { $st = $stJson | ConvertFrom-Json } catch { $st = $null }
     if ($st -and $st.ok) {
         $f = $st.foreman
-        $authColor = 'Green'
-        if ($f.auth -eq 'failed') { $authColor = 'Red' } elseif ($f.auth -ne 'ok') { $authColor = 'Yellow' }
         $line = "$($f.backend), auth $($f.auth)"
         if ($f.message) { $line += " - $($f.message)" }
-        Write-Kv 'status' $line $authColor
+        Write-Kv 'status' $line
         $decs = @($st.openDecisions).Count
         $what = "$($st.activeAgents)/$($st.agents) agents on shift, $($st.tasks) tasks, $decs open decisions"
         if ($f.showcase) { $what += ', showcase held' }
@@ -286,8 +284,8 @@ $gameRunFile = Get-GameRunFile $L
 if ($NoGame) {
     $summary.ok = $true
     Save-Summary
-    Write-Host ''
-    Write-Host "Stop:  tools\stop.ps1 -Foreman" -ForegroundColor DarkGray
+    Write-Output ''
+    Write-Output "Stop:  tools\stop.ps1 -Foreman"
     exit 0
 }
 
@@ -307,7 +305,7 @@ if (-not $liveGame) {
 }
 
 if ($liveGame) {
-    Write-Kv 'running' "already running: pid $($liveGame.gamePid)  DevBridge :$($liveGame.devPort)  (one client per checkout)" 'Green'
+    Write-Kv 'running' "already running: pid $($liveGame.gamePid)  DevBridge :$($liveGame.devPort)  (one client per checkout)"
     if ([int]$liveGame.foremanPort -ne $fmPort) { Write-Warn2 "it was launched against Foreman port $($liveGame.foremanPort), not ${fmPort}: tools\stop.ps1 -Game, then launch again" }
     if ([int]$liveGame.devPort -ne $DevPort) { Write-Warn2 "its DevBridge is on $($liveGame.devPort) (asked for $DevPort)" }
     $gameInfo = [ordered]@{ started = $false; reused = $true; gamePid = $liveGame.gamePid; wrapperPid = $liveGame.wrapperPid; devPort = [int]$liveGame.devPort; foremanPort = [int]$liveGame.foremanPort; log = $liveGame.log }
@@ -343,9 +341,9 @@ if ($liveGame) {
     }
     # cmd.exe /s /c "<gradlew.bat> args": a .bat cannot be spawned directly; the arguments are fixed
     # (no user text), quoted per argument and passed verbatim
-    $inner = Join-CmdArgs (@((Join-Path $L.Mod 'gradlew.bat')) + $gargs)
+    $inner = Join-CmdArg (@((Join-Path $L.Mod 'gradlew.bat')) + $gargs)
     if ($DryRun) {
-        Write-Kv 'would run' "cmd /d /s /c `"$inner`"   (in mod/)" 'Yellow'
+        Write-Kv 'would run' "cmd /d /s /c `"$inner`"   (in mod/)"
         foreach ($k in ($gameEnv.Keys | Sort-Object)) { Write-Kv '  env' "$k=$($gameEnv[$k])" }
         $summary.game = [ordered]@{ started = $false; dryRun = $true; command = $inner; env = $gameEnv; devPort = $DevPort; foremanPort = $fmPort }
         $summary.ok = $true
@@ -366,7 +364,7 @@ Save-Summary
 if ($NoWait -and $gameInfo.started) {
     $summary.ok = $true
     Save-Summary
-    Write-Kv 'note' "-NoWait: not waiting for the world (node tools\devcli.mjs wait --port $DevPort)" 'DarkGray'
+    Write-Kv 'note' "-NoWait: not waiting for the world (node tools\devcli.mjs wait --port $DevPort)"
     exit 0
 }
 
@@ -396,12 +394,12 @@ while ((Get-Date) -lt $deadline) {
         $remaining = [int][Math]::Max(10, ($deadline - (Get-Date)).TotalSeconds)
         $wj = (& $node.Source (Join-Path $L.Tools 'devcli.mjs') wait --port $DevPort --timeout $remaining 2>$null) | Out-String
         $ws = $null
-        try { $ws = $wj | ConvertFrom-Json } catch {}
+        try { $ws = $wj | ConvertFrom-Json } catch { $ws = $null }
         if ($ws -and $ws.ok) {
             $ready = $true
             $w = ''
             if ($ws.world) { $w = "world '$($ws.world.name)'" }
-            Write-Kv 'ready' ("{0}  {1} fps  in {2:N0} s" -f $w, $ws.fps, ((Get-Date) - $t0).TotalSeconds) 'Green'
+            Write-Kv 'ready' ("{0}  {1} fps  in {2:N0} s" -f $w, $ws.fps, ((Get-Date) - $t0).TotalSeconds)
             $gameInfo.ready = $true
             break
         }
@@ -411,7 +409,7 @@ while ((Get-Date) -lt $deadline) {
     }
     if (((Get-Date) - $lastNote).TotalSeconds -ge 15) {
         $lastNote = Get-Date
-        Write-Kv '...' ("waiting for the world ({0:N0} s)" -f ((Get-Date) - $gStartT).TotalSeconds) 'DarkGray'
+        Write-Kv '...' ("waiting for the world ({0:N0} s)" -f ((Get-Date) - $gStartT).TotalSeconds)
     }
     Start-Sleep -Milliseconds 1000
 }
@@ -422,10 +420,10 @@ $summary.game = $gameInfo
 $summary.ok = $true
 Save-Summary
 
-Write-Host ''
-Write-Host 'Running.' -ForegroundColor Green
-Write-Host "  stop all      tools\stop.ps1            (game: quits + saves; Foreman: Ctrl+Break, state saved)" -ForegroundColor DarkGray
-Write-Host "  stop game     tools\stop.ps1 -Game      (or just close the window; agents keep working)" -ForegroundColor DarkGray
-Write-Host "  terminal UI   cd foreman; npm run tui -- --port $fmPort" -ForegroundColor DarkGray
-Write-Host "  dev bridge    node tools\devcli.mjs state --port $DevPort" -ForegroundColor DarkGray
+Write-Output ''
+Write-Output 'Running.'
+Write-Output "  stop all      tools\stop.ps1            (game: quits + saves; Foreman: Ctrl+Break, state saved)"
+Write-Output "  stop game     tools\stop.ps1 -Game      (or just close the window; agents keep working)"
+Write-Output "  terminal UI   cd foreman; npm run tui -- --port $fmPort"
+Write-Output "  dev bridge    node tools\devcli.mjs state --port $DevPort"
 exit 0

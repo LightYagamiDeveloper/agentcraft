@@ -51,16 +51,15 @@ if ($FromSummary) {
 if ($AgentHome) { $AgentHome = Resolve-FullPath $AgentHome }
 
 $failures = 0
-$stoppedAny = $false
-Write-Host ''
-Write-Host 'AgentCraft stop' -ForegroundColor Cyan
+Write-Output ''
+Write-Output 'AgentCraft stop'
 
 # --- game ------------------------------------------------------------------------------------------
 if ($doGame) {
     $gf = Get-GameRunFile $L
     $g = Read-JsonFile $gf
     if (-not $g) {
-        Write-Kv 'game' 'nothing to stop (no run file from launch.ps1)' 'DarkGray'
+        Write-Kv 'game' 'nothing to stop (no run file from launch.ps1)'
         $stray = Find-GameJvm $L
         if ($stray) { Write-Warn2 "a game of this checkout is running but was not started by launch.ps1: $(Get-ProcLabel $stray.ProcessId) (left alone; node tools\devcli.mjs quit)" }
     } else {
@@ -79,9 +78,8 @@ if ($doGame) {
         }
         $gameAlive = $gamePid -and (Test-SameProc $gamePid $gameStart)
         if (-not $gradleAlive -and -not $gameAlive) {
-            Write-Kv 'game' 'already stopped' 'DarkGray'
+            Write-Kv 'game' 'already stopped'
         } else {
-            $stoppedAny = $true
             $how = 'force'
             $quitSkipped = $false
             if ($gameAlive) {
@@ -97,10 +95,10 @@ if ($doGame) {
                 }
                 if ($owner -eq $gamePid -and $node) {
                     $hung = $false
-                    try { $hung = [bool]((& $node.Source (Join-Path $L.Tools 'devcli.mjs') ping --port ([int]$g.devPort) --timeout 5 2>$null | Out-String | ConvertFrom-Json).stalled) } catch {}
+                    try { $hung = [bool]((& $node.Source (Join-Path $L.Tools 'devcli.mjs') ping --port ([int]$g.devPort) --timeout 5 2>$null | Out-String | ConvertFrom-Json).stalled) } catch { $hung = $false }
                     if ($hung) { Write-Warn2 'the game is hung (render thread stalled): dev.quit saves the world and force-exits it after 15 s' }
                     Write-Kv 'game' "dev.quit via DevBridge :$($g.devPort) (pid $gamePid; saves the world) ..."
-                    $q = (& $node.Source (Join-Path $L.Tools 'devcli.mjs') quit --port ([int]$g.devPort) --timeout 10 2>$null) | Out-String
+                    $null = (& $node.Source (Join-Path $L.Tools 'devcli.mjs') quit --port ([int]$g.devPort) --timeout 10 2>$null) | Out-String
                     if (Wait-ProcExit $gamePid $gameStart ([Math]::Max($TimeoutSec, 25))) {
                         $how = 'graceful'
                         if ($hung) { $how = 'dev.quit watchdog, world saved' }
@@ -136,7 +134,7 @@ if ($doGame) {
             if (Test-SameProc $rootPid $rootStart) { $left += $rootPid }
             if ($g.gradlePid -and (Test-SameProc ([int]$g.gradlePid) $g.gradleStart)) { $left += [int]$g.gradlePid }
             if ($left.Count) { Write-Fail "still running: $($left -join ', ')"; $failures++ }
-            else { Write-Kv 'game' ("stopped ({0}) in {1:N1} s" -f $how, ((Get-Date) - $t).TotalSeconds) 'Green' }
+            else { Write-Kv 'game' ("stopped ({0}) in {1:N1} s" -f $how, ((Get-Date) - $t).TotalSeconds) }
         }
         if (-not ($gamePid -and (Test-SameProc $gamePid $gameStart)) -and -not (Test-SameProc $rootPid $rootStart)) {
             Remove-Item -Force $gf -ErrorAction SilentlyContinue
@@ -158,11 +156,10 @@ if ($doForeman) {
         $matched++
         $label = "Foreman '$($f.profile)' (pid $($f.pid), :$($f.port))"
         if (-not (Test-SameProc ([int]$f.pid) $f.startTime)) {
-            Write-Kv 'foreman' "$label already stopped" 'DarkGray'
+            Write-Kv 'foreman' "$label already stopped"
             Remove-Item -Force $file.FullName -ErrorAction SilentlyContinue
             continue
         }
-        $stoppedAny = $true
         $t = Get-Date
         Write-Kv 'foreman' "${label}: Ctrl+Break (saves state) ..."
         # the Foreman shares the hidden console of its bgrun wrapper: signal that console
@@ -185,21 +182,20 @@ if ($doForeman) {
         $released = -not ($rf -and [int]$rf.pid -eq [int]$f.pid)
         $note = ''
         if (-not $released) { $note = ' (foreman.json left behind; the next Foreman ignores a dead pid)' }
-        Write-Kv 'foreman' ("{0} stopped ({1}) in {2:N1} s{3}" -f $label, $how, ((Get-Date) - $t).TotalSeconds, $note) 'Green'
+        Write-Kv 'foreman' ("{0} stopped ({1}) in {2:N1} s{3}" -f $label, $how, ((Get-Date) - $t).TotalSeconds, $note)
         Remove-Item -Force $file.FullName -ErrorAction SilentlyContinue
     }
-    if (-not $matched) { Write-Kv 'foreman' 'nothing to stop (no run file from launch.ps1)' 'DarkGray' }
+    if (-not $matched) { Write-Kv 'foreman' 'nothing to stop (no run file from launch.ps1)' }
 }
 
 # --- Gradle daemon(s) of this checkout ------------------------------------------------------------
 if ($StopDaemon) {
-    $ds = @(Find-OwnDaemons $L)
-    if (-not $ds.Count) { Write-Kv 'daemon' "none running for this checkout ($($L.Marker))" 'DarkGray' }
+    $ds = @(Find-OwnDaemon $L)
+    if (-not $ds.Count) { Write-Kv 'daemon' "none running for this checkout ($($L.Marker))" }
     foreach ($d in $ds) {
         try {
             Stop-Process -Id $d.ProcessId -Force -ErrorAction Stop
-            Write-Kv 'daemon' "stopped Gradle daemon pid $($d.ProcessId) ($($L.Marker))" 'Green'
-            $stoppedAny = $true
+            Write-Kv 'daemon' "stopped Gradle daemon pid $($d.ProcessId) ($($L.Marker))"
         } catch { Write-Fail "could not stop Gradle daemon pid $($d.ProcessId): $($_.Exception.Message)"; $failures++ }
     }
 }

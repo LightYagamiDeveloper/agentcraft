@@ -41,7 +41,7 @@ function ConvertTo-CmdArg([string]$s) {
     return $out
 }
 
-function Join-CmdArgs([string[]]$Items) { ($Items | ForEach-Object { ConvertTo-CmdArg $_ }) -join ' ' }
+function Join-CmdArg([string[]]$Items) { ($Items | ForEach-Object { ConvertTo-CmdArg $_ }) -join ' ' }
 
 # Absolute path relative to PowerShell's current location ([IO.Path]::GetFullPath would use the
 # process working directory, which Set-Location does not change).
@@ -81,7 +81,7 @@ function Get-ProcCim([int]$ProcessId) {
 
 # All live descendants of $ProcessId (children created after their parent, so a reused parent pid
 # never adopts unrelated processes). Deepest first, so killing in order never orphans a child.
-function Get-Descendants([int]$ProcessId) {
+function Get-Descendant([int]$ProcessId) {
     $all = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
     $byParent = @{}
     foreach ($p in $all) {
@@ -119,13 +119,16 @@ function Wait-ProcExit([int]$ProcessId, [string]$Start, [double]$TimeoutSec) {
 }
 
 # Force-kill a process we started and everything it started. Returns the pids it killed.
-function Stop-OwnTree([int]$ProcessId, [string]$Start) {
+function Stop-OwnTree {
+    [CmdletBinding(SupportsShouldProcess)]
+    param([int]$ProcessId, [string]$Start)
     $killed = @()
     if (-not (Test-SameProc $ProcessId $Start)) { return $killed }
-    foreach ($d in (Get-Descendants $ProcessId)) {
-        try { Stop-Process -Id $d.ProcessId -Force -ErrorAction Stop; $killed += [int]$d.ProcessId } catch {}
+    if (-not $PSCmdlet.ShouldProcess("pid $ProcessId", 'Termina il processo e i suoi discendenti')) { return $killed }
+    foreach ($d in (Get-Descendant $ProcessId)) {
+        try { Stop-Process -Id $d.ProcessId -Force -ErrorAction Stop; $killed += [int]$d.ProcessId } catch { Write-Verbose "Stop-Process pid $($d.ProcessId) fallita: $_" }
     }
-    try { Stop-Process -Id $ProcessId -Force -ErrorAction Stop; $killed += $ProcessId } catch {}
+    try { Stop-Process -Id $ProcessId -Force -ErrorAction Stop; $killed += $ProcessId } catch { Write-Verbose "Stop-Process pid $ProcessId fallita: $_" }
     return $killed
 }
 
@@ -176,8 +179,10 @@ function Send-CtrlBreak([int]$ProcessId) {
 # redirection uses ShellExecute (nothing inherited) and gives the wrapper its own hidden console;
 # the wrapper opens the logs and runs the command in that console (Ctrl+Break target for stop.ps1).
 # Returns @{wrapperPid; wrapperStart; pid; start} (pid = the real command).
-function Start-Bg($L, [string]$NodeExe, [string]$Name, [string]$Command, [string[]]$Arguments, [string]$Cwd,
-                  [string]$Log, [string]$ErrLog, [hashtable]$Env, [switch]$Verbatim) {
+function Start-Bg {
+    [CmdletBinding(SupportsShouldProcess)]
+    param($L, [string]$NodeExe, [string]$Name, [string]$Command, [string[]]$Arguments, [string]$Cwd,
+        [string]$Log, [string]$ErrLog, [hashtable]$Env, [switch]$Verbatim)
     $statusFile = Join-Path $L.Run "bg-$Name.status.json"
     $specFile = Join-Path $L.Run "bg-$Name.spec.json"
     Remove-Item -Force $statusFile -ErrorAction SilentlyContinue
@@ -186,7 +191,8 @@ function Start-Bg($L, [string]$NodeExe, [string]$Name, [string]$Command, [string
     }
     if (-not $Env) { $Env = @{} }
     Write-JsonFile $specFile ([ordered]@{ command = $Command; args = @($Arguments); cwd = $Cwd; log = $Log; errLog = $ErrLog; env = $Env; verbatim = [bool]$Verbatim; statusFile = $statusFile })
-    $w = Start-Process -FilePath $NodeExe -ArgumentList (Join-CmdArgs @((Join-Path $L.Tools 'lib\bgrun.mjs'), $specFile)) -WorkingDirectory $Cwd -WindowStyle Hidden -PassThru
+    if (-not $PSCmdlet.ShouldProcess($Name, 'Avvia il processo in background')) { return $null }
+    $w = Start-Process -FilePath $NodeExe -ArgumentList (Join-CmdArg @((Join-Path $L.Tools 'lib\bgrun.mjs'), $specFile)) -WorkingDirectory $Cwd -WindowStyle Hidden -PassThru
     $wStart = Get-ProcStart $w.Id
     $deadline = (Get-Date).AddSeconds(20)
     $st = $null
@@ -222,7 +228,7 @@ function Get-PortOwner([int]$Port) {
     try {
         $c = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction Stop | Select-Object -First 1
         if ($c) { return [int]$c.OwningProcess }
-    } catch {}
+    } catch { Write-Verbose "Get-NetTCPConnection non disponibile: $_" }
     return $null
 }
 
@@ -264,7 +270,7 @@ function Get-MainCheckout([string]$Root) {
             $p = [System.IO.Path]::GetFullPath(($common | Select-Object -First 1).Trim())
             if ((Split-Path -Leaf $p) -eq '.git') { return (Split-Path -Parent $p) }
         }
-    } catch {}
+    } catch { Write-Verbose "git non disponibile: $_" }
     return $Root
 }
 
@@ -287,7 +293,7 @@ function Find-GameJvm($L) {
 }
 
 # Gradle daemons started by launch.ps1 from THIS checkout (marker in their JVM args).
-function Find-OwnDaemons($L) {
+function Find-OwnDaemon($L) {
     $marker = '-XX:ErrorFile=' + $L.Marker
     @(Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue | Where-Object {
         $c = [string]$_.CommandLine
@@ -308,13 +314,12 @@ function Get-LiveForeman([string]$AgentHome, [string]$ProfileName) {
 
 # --- console -----------------------------------------------------------------------------------
 
-function Write-Head([string]$Text) { Write-Host ''; Write-Host $Text -ForegroundColor Cyan }
-function Write-Kv([string]$Key, [string]$Value, [string]$Color = 'Gray') {
-    Write-Host ('  {0,-10} ' -f $Key) -NoNewline -ForegroundColor DarkGray
-    Write-Host $Value -ForegroundColor $Color
+function Write-Head([string]$Text) { Write-Output ''; Write-Output $Text }
+function Write-Kv([string]$Key, [string]$Value) {
+    Write-Output ('  {0,-10} {1}' -f $Key, $Value)
 }
-function Write-Warn2([string]$Text) { Write-Host "  ! $Text" -ForegroundColor Yellow }
-function Write-Fail([string]$Text) { Write-Host "  x $Text" -ForegroundColor Red }
+function Write-Warn2([string]$Text) { Write-Output "  ! $Text" }
+function Write-Fail([string]$Text) { Write-Output "  x $Text" }
 
 function Get-LogTail([string]$Path, [int]$Lines = 25) {
     if (-not (Test-Path $Path)) { return @() }
