@@ -13,7 +13,7 @@ of value is lost if the game closes, because the game is only a view.
 
 ## Architecture
 
-```
+```text
 Minecraft 26.3 (Fabric mod "agentcraft", Java 25)          Foreman (Node 22 + TypeScript)
  ├─ integrated server side: entities, blocks, HQ builder <-WS-> ├─ AgentManager (Claude Agent SDK sessions)
  ├─ client side: screens, renderers, HUD, keybinds           │   backends: "claude" (real) | "sim" (scripted)
@@ -56,6 +56,7 @@ decision; approved merge commits use the user's git identity (signed if their gi
 Every message: `{ "v":1, "type": string, "id"?: string, ...payload }`.
 
 Foreman → Mod
+
 - `snapshot` { agents[], tasks[], decisions[], repos[], memory[], goal?, feed[] } — full state on connect
 - `agent.upsert` { agent: {id, name, role, color, skin, state, activity, station, taskId?, repoId?} }
   - `state` ∈ idle | thinking | reading | editing | running | testing | waiting_user | blocked | done | error
@@ -63,7 +64,8 @@ Foreman → Mod
 - `agent.log` { agentId, entries: [{ts, kind: text|tool|result|error|diff, text}] } — streamed
 - `agent.say` { agentId, text, to?: agentId|"user" } — speech bubble + feed
 - `task.upsert` { task: {id, title, status: todo|doing|review|done|blocked, assignee?, deps[], repoId?} }
-- `decision.upsert` { decision: {id, agentId, kind: question|permission|merge, question, options[], context?, status: open|answered} }
+- `decision.upsert` { decision: {id, agentId, kind: question|permission|merge, question, options[],
+  context?, status: open|answered} }
 - `repo.upsert` { repo: {id, name, path, branch, worktrees[], ci: unknown|running|pass|fail} }
 - `memory.upsert` { entry: {id, scope: shared|agentId, title, body, updated} }
 - `goal.upsert` { goal: {id, text, progress 0..1, status} }
@@ -72,6 +74,7 @@ Foreman → Mod
 - `notify` { level: info|warn|need_user, text }
 
 Mod → Foreman
+
 - `hello` { modVersion, protocol: 1 }
 - `goal.submit` { text, repoId? }
 - `user.message` { to: agentId|"all", text }
@@ -83,12 +86,18 @@ Mod → Foreman
 
 Dev control (used by tools + QA, NOT by gameplay): separate WS `ws://127.0.0.1:${AGENTCRAFT_DEV_PORT:-7879}`
 served **by the mod client**:
-- `dev.camera` {x,y,z, yaw,pitch | lookAt:{x,y,z}, fov?, mode?} · `dev.screenshot` {name, hideHud?} → `{ok, path, width, height, stats}` (window framebuffer size; width/height not supported)
+
+- `dev.camera` {x,y,z, yaw,pitch | lookAt:{x,y,z}, fov?, mode?} · `dev.screenshot` {name, hideHud?} →
+  `{ok, path, width, height, stats}` (window framebuffer size; width/height not supported)
 - `dev.time` {ticks} · `dev.weather` {weather: clear|rain|thunder} · `dev.screen` {open: name|null} · `dev.command` {cmd}
-- `dev.key` {key|mapping} · `dev.type` {text} · `dev.waitChunks` · `dev.quit` · `dev.state` → {ready, paused, player, camera, screen, fps, window, fov, foreman}
-- `dev.ping` → {stalled, msSinceLastFrame} (answers even when the game is hung) · `dev.release` (hand the view back: FOV pin off, HUD on, creative)
-- `dev.camera` replies ok only once a rendered frame matches the request; each call pins the exact FOV (default: the player's option), nothing carries over. `dev.quit` force-exits a hung game (world saved, exit code 3).
-- Full reference: mod/DEV.md. Request fields `id`, `type`, `timeoutMs` are reserved. Fields are strictly typed (finite numbers, ranges); errors name the field.
+- `dev.key` {key|mapping} · `dev.type` {text} · `dev.waitChunks` · `dev.quit` · `dev.state` →
+  {ready, paused, player, camera, screen, fps, window, fov, foreman}
+- `dev.ping` → {stalled, msSinceLastFrame} (answers even when the game is hung) · `dev.release` (hand the
+  view back: FOV pin off, HUD on, creative)
+- `dev.camera` replies ok only once a rendered frame matches the request; each call pins the exact FOV
+  (default: the player's option), nothing carries over. `dev.quit` force-exits a hung game (world saved, exit code 3).
+- Full reference: mod/DEV.md. Request fields `id`, `type`, `timeoutMs` are reserved. Fields are strictly
+  typed (finite numbers, ranges); errors name the field.
 - `tools/shoot.mjs <scene.json>` drives a list of shots and writes PNGs to `artifacts/shots/`.
 
 ## Practicality requirements (non-negotiable)
@@ -135,7 +144,7 @@ skins, nameplates showing name + state, speech bubbles, pathfinding between stat
 
 ## Repo layout
 
-```
+```text
 mod/          Fabric mod (Gradle 9.7, Java 25, Loom 1.18; MC 26.3, see mod/DEV.md for why)
 foreman/      Node/TS orchestrator (npm, vitest)
 assets-src/   procedural texture/model/skin generators (Python+PIL / Node), Blender scripts

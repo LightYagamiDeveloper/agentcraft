@@ -39,7 +39,7 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | --- | --- | --- | --- |
 | `id` | string | yes | stable lowercase id, e.g. "kit" |
 | `name` | string | yes | display name, e.g. "Kit" |
-| `role` | [AgentRole](#agentrole) | yes |  |
+| `role` | [AgentRole](#agentrole) | yes | |
 | `title` | string | no | short descriptive role from cast.json, e.g. "Backend tinkerer" |
 | `color` | string (#RRGGBB) | yes | agent color (scarf/badge/nameplate) |
 | `accent` | string (#RRGGBB) | no | "#RRGGBB" |
@@ -47,10 +47,10 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | `state` | [AgentState](#agentstate) | yes | What the agent is doing right now; drives nameplate dot color, particles and animation. |
 | `activity` | string | yes | one short line for the nameplate, e.g. "editing src/cli.ts" (<= 48 chars) |
 | `station` | [Station](#station) | yes | Where in the HQ the agent should walk to. `user` = next to the player / Decision Podium. |
-| `taskId` | string | no |  |
-| `repoId` | string | no |  |
+| `taskId` | string | no | |
+| `repoId` | string | no | |
 | `worktree` | string | no | id of the worktree the agent is working in (see Repo.worktrees) |
-| `paused` | boolean | yes |  |
+| `paused` | boolean | yes | |
 | `active` | boolean | yes | false = off shift (not on the current team, or stopped by the user); render idle in the lounge |
 | `engine` | `claude` \| `codex` | no | which engine runs this agent (absent: the sim) |
 | `model` | string | no | the model it runs, for display, e.g. "Opus 5.5" or "GPT-6 Astra" (the real model once a turn reported it) |
@@ -60,7 +60,7 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `ts` | integer | yes | epoch milliseconds |
-| `kind` | [LogKind](#logkind) | yes |  |
+| `kind` | [LogKind](#logkind) | yes | |
 | `text` | string | yes | may contain newlines; `diff` entries use unified +/- line prefixes |
 
 ### <a id="task"></a>Task
@@ -68,19 +68,19 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | yes | e.g. "t3" |
-| `title` | string | yes |  |
-| `description` | string | no |  |
+| `title` | string | yes | |
+| `description` | string | no | |
 | `status` | [TaskStatus](#taskstatus) | yes | Task Wall column. `cancelled` tasks are kept for history but should not be shown on the wall. |
 | `assignee` | string | no | agent id |
 | `deps` | string[] | yes | task ids that must be done before this one can start |
-| `repoId` | string | no |  |
-| `goalId` | string | no |  |
+| `repoId` | string | no | |
+| `goalId` | string | no | |
 | `priority` | integer | yes | higher = sooner; default 0 |
 | `branch` | string | no | git branch, e.g. "agentcraft/kit/t2-tag-parser" |
 | `startBranch` | string | no | the worker's branch starts from this branch instead of the base, e.g. a fetched pull request "agentcraft/pr-12" |
-| `worktree` | string | no |  |
-| `ci` | [CiStatus](#cistatus) | yes |  |
-| `blockedReason` | string | no |  |
+| `worktree` | string | no | |
+| `ci` | [CiStatus](#cistatus) | yes | |
+| `blockedReason` | string | no | |
 | `summary` | string | no | worker/lead summary of the result |
 | `createdBy` | string | yes | agent id or "user" |
 | `createdAt` | integer | yes | epoch milliseconds |
@@ -92,13 +92,13 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | --- | --- | --- | --- |
 | `id` | string | yes | e.g. "d4" |
 | `agentId` | string | yes | agent waiting on this decision |
-| `kind` | [DecisionKind](#decisionkind) | yes |  |
-| `question` | string | yes |  |
+| `kind` | [DecisionKind](#decisionkind) | yes | |
+| `question` | string | yes | |
 | `options` | string[] | yes | button labels; first is the default/recommended choice |
 | `context` | string | no | extra detail, multi-line plain text. permission: why it asks, the cwd, and a line `"Always allow for this agent" covers: ...` (the scope of that choice). merge: summary + diff stat; after a refused merge the decision is open again and this ends with `Merge refused: <reason>` |
 | `status` | [DecisionStatus](#decisionstatus) | yes | `cancelled` = became moot (agent stopped, task cancelled); render like answered. |
-| `answer` | [DecisionAnswer](#decisionanswer) | no |  |
-| `taskId` | string | no |  |
+| `answer` | [DecisionAnswer](#decisionanswer) | no | |
+| `taskId` | string | no | |
 | `repoId` | string | no | merge decisions: repo to request the diff from |
 | `worktree` | string | no | merge decisions: worktree to request the diff for |
 | `tool` | string | no | permission decisions: tool name, e.g. "Bash" |
@@ -117,12 +117,12 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | yes | e.g. "demo-app" |
-| `name` | string | yes |  |
+| `name` | string | yes | |
 | `path` | string | yes | absolute path of the user checkout |
 | `branch` | string | yes | base branch agents branch from and merge into |
 | `head` | string | no | short sha of base branch |
 | `dirty` | boolean | yes | user checkout has uncommitted tracked changes (merges are refused while dirty) |
-| `worktrees` | [Worktree](#worktree)[] | yes |  |
+| `worktrees` | [Worktree](#worktree)[] | yes | |
 | `ci` | `unknown` \| `running` \| `pass` \| `fail` | yes | latest CI/test result across this repo |
 
 ### <a id="worktree"></a>Worktree
@@ -130,16 +130,16 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | yes | e.g. "kit-t2" — use as `worktree` in diff.request |
-| `agentId` | string | yes |  |
-| `taskId` | string | no |  |
-| `branch` | string | yes |  |
+| `agentId` | string | yes | |
+| `taskId` | string | no | |
+| `branch` | string | yes | |
 | `base` | string | yes | branch it was created from / will merge into |
-| `path` | string | yes |  |
-| `status` | [WorktreeStatus](#worktreestatus) | yes |  |
+| `path` | string | yes | |
+| `status` | [WorktreeStatus](#worktreestatus) | yes | |
 | `ahead` | integer | yes | commits on branch not on base |
 | `files` | integer | yes | files changed vs base (incl. uncommitted) |
-| `additions` | integer | yes |  |
-| `deletions` | integer | yes |  |
+| `additions` | integer | yes | |
+| `deletions` | integer | yes | |
 
 ### <a id="memoryentry"></a>MemoryEntry
 
@@ -147,7 +147,7 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | --- | --- | --- | --- |
 | `id` | string | yes | "shared/<slug>" or "<agentId>/<slug>" |
 | `scope` | string | yes | "shared" or an agent id |
-| `title` | string | yes |  |
+| `title` | string | yes | |
 | `body` | string | yes | markdown |
 | `updated` | integer | yes | epoch milliseconds |
 | `author` | string | no | agent id or "user" that last wrote it |
@@ -157,10 +157,10 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | yes | e.g. "g1" |
-| `text` | string | yes |  |
-| `progress` | number | yes |  |
+| `text` | string | yes | |
+| `progress` | number | yes | |
 | `status` | `planning` \| `active` \| `done` \| `failed` \| `cancelled` | yes | planning (lead is planning) -> active -> done (every non-cancelled task merged/done); cancelled: every task was cancelled or rejected (back to active if the lead adds a task); failed: planning failed |
-| `repoId` | string | no |  |
+| `repoId` | string | no | |
 | `createdAt` | integer | yes | epoch milliseconds |
 | `updatedAt` | integer | yes | epoch milliseconds |
 
@@ -169,8 +169,8 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `ts` | integer | yes | epoch milliseconds |
-| `kind` | [FeedKind](#feedkind) | yes |  |
-| `text` | string | yes |  |
+| `kind` | [FeedKind](#feedkind) | yes | |
+| `text` | string | yes | |
 | `agentId` | string | no | who it is about / from |
 | `to` | string | no | message recipient: agent id, "user" or "all" |
 
@@ -178,8 +178,8 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 
 | field | type | required | notes |
 | --- | --- | --- | --- |
-| `version` | string | yes |  |
-| `backend` | [BackendName](#backendname) | yes |  |
+| `version` | string | yes | |
+| `backend` | [BackendName](#backendname) | yes | |
 | `auth` | [AuthStatus](#authstatus) | yes | `failed` must be shown loudly (in-world banner): the claude backend cannot run. |
 | `message` | string | no | human-readable backend/auth status for the banner |
 | `account` | string | no | e.g. organization / plan when auth ok |
@@ -192,37 +192,37 @@ Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; p
 
 | field | type | required | notes |
 | --- | --- | --- | --- |
-| `agentId` | string | yes |  |
-| `entries` | [LogEntry](#logentry)[] | yes |  |
+| `agentId` | string | yes | |
+| `entries` | [LogEntry](#logentry)[] | yes | |
 
 ### <a id="difffile"></a>DiffFile
 
 | field | type | required | notes |
 | --- | --- | --- | --- |
-| `path` | string | yes |  |
+| `path` | string | yes | |
 | `oldPath` | string | no | renames only |
-| `status` | `added` \| `modified` \| `deleted` \| `renamed` | yes |  |
-| `binary` | boolean | yes |  |
-| `additions` | integer | yes |  |
-| `deletions` | integer | yes |  |
-| `hunks` | [DiffHunk](#diffhunk)[] | yes |  |
+| `status` | `added` \| `modified` \| `deleted` \| `renamed` | yes | |
+| `binary` | boolean | yes | |
+| `additions` | integer | yes | |
+| `deletions` | integer | yes | |
+| `hunks` | [DiffHunk](#diffhunk)[] | yes | |
 
 ### <a id="diffhunk"></a>DiffHunk
 
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `header` | string | yes | e.g. "@@ -12,6 +12,9 @@ export function run" |
-| `oldStart` | integer | yes |  |
-| `oldLines` | integer | yes |  |
-| `newStart` | integer | yes |  |
-| `newLines` | integer | yes |  |
-| `lines` | [DiffLine](#diffline)[] | yes |  |
+| `oldStart` | integer | yes | |
+| `oldLines` | integer | yes | |
+| `newStart` | integer | yes | |
+| `newLines` | integer | yes | |
+| `lines` | [DiffLine](#diffline)[] | yes | |
 
 ### <a id="diffline"></a>DiffLine
 
 | field | type | required | notes |
 | --- | --- | --- | --- |
-| `kind` | `add` \| `del` \| `ctx` | yes |  |
+| `kind` | `add` \| `del` \| `ctx` | yes | |
 | `text` | string | yes | line content without the +/-/space prefix |
 | `oldNo` | integer | no | line number in base (del, ctx) |
 | `newNo` | integer | no | line number in branch (add, ctx) |
@@ -236,12 +236,12 @@ Full state. Sent in reply to every `hello`; the mod rebuilds its view from it.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `foreman` | [ForemanStatus](#foremanstatus) | yes |  |
-| `agents` | [Agent](#agent)[] | yes |  |
-| `tasks` | [Task](#task)[] | yes |  |
+| `foreman` | [ForemanStatus](#foremanstatus) | yes | |
+| `agents` | [Agent](#agent)[] | yes | |
+| `tasks` | [Task](#task)[] | yes | |
 | `decisions` | [Decision](#decision)[] | yes | open decisions plus the most recent answered ones |
-| `repos` | [Repo](#repo)[] | yes |  |
-| `memory` | [MemoryEntry](#memoryentry)[] | yes |  |
+| `repos` | [Repo](#repo)[] | yes | |
+| `memory` | [MemoryEntry](#memoryentry)[] | yes | |
 | `goal` | [Goal](#goal) | no | current (latest) goal |
 | `goals` | [Goal](#goal)[] | yes | all goals, oldest first |
 | `feed` | [FeedItem](#feeditem)[] | yes | most recent feed items, oldest first (<= 200) |
@@ -404,7 +404,7 @@ An agent was created or changed (state, station, activity, task...). Replace by 
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `agent` | [Agent](#agent) | yes |  |
+| `agent` | [Agent](#agent) | yes | |
 
 ```json
 {
@@ -437,8 +437,8 @@ New log lines for an agent monitor (append; keep a bounded tail).
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `agentId` | string | yes |  |
-| `entries` | [LogEntry](#logentry)[] | yes |  |
+| `agentId` | string | yes | |
+| `entries` | [LogEntry](#logentry)[] | yes | |
 
 ```json
 {
@@ -472,8 +472,8 @@ Speech bubble above the agent; also mirrored to the feed.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `agentId` | string | yes |  |
-| `text` | string | yes |  |
+| `agentId` | string | yes | |
+| `text` | string | yes | |
 | `to` | string | no | agent id, "user" or "all"; omitted = said to the room |
 | `ts` | integer | yes | epoch milliseconds |
 
@@ -495,7 +495,7 @@ Task created or changed. Replace by `task.id`.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `task` | [Task](#task) | yes |  |
+| `task` | [Task](#task) | yes | |
 
 ```json
 {
@@ -530,7 +530,7 @@ Decision opened, answered or cancelled. Replace by `decision.id`.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `decision` | [Decision](#decision) | yes |  |
+| `decision` | [Decision](#decision) | yes | |
 
 ```json
 {
@@ -563,7 +563,7 @@ Repo added or changed (worktrees, CI, head, dirty). Replace by `repo.id`.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `repo` | [Repo](#repo) | yes |  |
+| `repo` | [Repo](#repo) | yes | |
 
 ```json
 {
@@ -603,7 +603,7 @@ Memory entry written. Replace by `entry.id`.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `entry` | [MemoryEntry](#memoryentry) | yes |  |
+| `entry` | [MemoryEntry](#memoryentry) | yes | |
 
 ```json
 {
@@ -627,7 +627,7 @@ Goal created or progress/status changed. Replace by `goal.id`; latest goal is cu
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `goal` | [Goal](#goal) | yes |  |
+| `goal` | [Goal](#goal) | yes | |
 
 ```json
 {
@@ -652,7 +652,7 @@ Append to the activity feed.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `item` | [FeedItem](#feeditem) | yes |  |
+| `item` | [FeedItem](#feeditem) | yes | |
 
 ```json
 {
@@ -674,15 +674,15 @@ Reply to `diff.request` (sent only to the requesting client). Structured unified
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `requestId` | string | yes |  |
-| `repoId` | string | yes |  |
-| `worktree` | string | yes |  |
-| `base` | string | no |  |
-| `branch` | string | no |  |
-| `files` | [DiffFile](#difffile)[] | yes |  |
-| `stats` | { files: integer, additions: integer, deletions: integer } | yes |  |
+| `requestId` | string | yes | |
+| `repoId` | string | yes | |
+| `worktree` | string | yes | |
+| `base` | string | no | |
+| `branch` | string | no | |
+| `files` | [DiffFile](#difffile)[] | yes | |
+| `stats` | { files: integer, additions: integer, deletions: integer } | yes | |
 | `truncated` | boolean | yes | true if very large files/hunks were cut |
-| `error` | string | no |  |
+| `error` | string | no | |
 
 ```json
 {
@@ -779,9 +779,9 @@ Toast/banner for the player. `need_user` = a decision is waiting (play a bell).
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `level` | [NotifyLevel](#notifylevel) | yes |  |
-| `text` | string | yes |  |
-| `decisionId` | string | no |  |
+| `level` | [NotifyLevel](#notifylevel) | yes | |
+| `text` | string | yes | |
+| `decisionId` | string | no | |
 | `ts` | integer | yes | epoch milliseconds |
 
 ```json
@@ -802,7 +802,7 @@ Backend/auth status changed (banner).
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `status` | [ForemanStatus](#foremanstatus) | yes |  |
+| `status` | [ForemanStatus](#foremanstatus) | yes | |
 
 ```json
 {
@@ -825,8 +825,8 @@ Reply to any client message that carried an `id`.
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
 | `re` | string | yes | the `id` of the client message being acknowledged |
-| `ok` | boolean | yes |  |
-| `error` | string | no |  |
+| `ok` | boolean | yes | |
+| `error` | string | no | |
 | `result` | map<string, any> | no | e.g. {goalId} for goal.submit, {repoId} for repo.add |
 
 ```json
@@ -848,8 +848,8 @@ A client message was invalid or failed (also sent as ack.ok=false when it had an
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `message` | string | yes |  |
-| `re` | string | no |  |
+| `message` | string | yes | |
+| `re` | string | no | |
 
 ```json
 {
@@ -869,8 +869,8 @@ First message after connecting. The Foreman replies with `snapshot`, then stream
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `modVersion` | string | yes |  |
-| `protocol` | 1 | yes |  |
+| `modVersion` | string | yes | |
+| `protocol` | 1 | yes | |
 | `client` | string | no | "mod" \| "cli" \| ... (informational) |
 
 ```json
@@ -890,7 +890,7 @@ New goal for the lead (console: plain text).
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `text` | string | yes |  |
+| `text` | string | yes | |
 | `repoId` | string | no | defaults to the only/most recently added repo |
 
 ```json
@@ -911,7 +911,7 @@ Message an agent (console: `@name text`) or everyone.
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
 | `to` | string | yes | agent id or "all". With "all", a leading "@name" in text routes to that agent. |
-| `text` | string | yes |  |
+| `text` | string | yes | |
 
 ```json
 {
@@ -930,7 +930,7 @@ Answer an open decision. Merge decisions: option "Merge" merges, "Request change
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `decisionId` | string | yes |  |
+| `decisionId` | string | yes | |
 | `option` | string \| integer | no | option label (preferred) or 0-based index into Decision.options |
 | `text` | string | no | free text (questions) or feedback (merge "Request changes") |
 
@@ -952,8 +952,8 @@ Steer a task from the Task Wall.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `taskId` | string | yes |  |
-| `action` | `reassign` \| `cancel` \| `retry` \| `prioritize` | yes |  |
+| `taskId` | string | yes | |
+| `action` | `reassign` \| `cancel` \| `retry` \| `prioritize` | yes | |
 | `arg` | string | no | reassign: agent id; prioritize: integer priority (default: bump to top) |
 
 ```json
@@ -974,7 +974,7 @@ Pause/resume/stop an agent, or spawn (activate) an off-shift worker.
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `agentId` | string | yes |  |
+| `agentId` | string | yes | |
 | `action` | `pause` \| `resume` \| `stop` \| `spawn` | yes | pause: abort the current turn, keep the task (open questions are withdrawn); resume continues it. stop: off shift (active=false) until resume/spawn: turn aborted, open questions/permission prompts withdrawn, its doing tasks go back to the board and the next worker continues from the same branch. spawn: bring an off-shift agent onto the team. |
 | `arg` | string | no | spawn: optional task id to assign to the agent |
 
@@ -995,8 +995,8 @@ Ask for the structured diff of a worktree. Answered with `diff` (same requestId)
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `requestId` | string | yes |  |
-| `repoId` | string | yes |  |
+| `requestId` | string | yes | |
+| `repoId` | string | yes | |
 | `worktree` | string | yes | worktree id (e.g. "kit-t2"); an agent id resolves to that agent's current worktree |
 
 ```json
@@ -1017,7 +1017,7 @@ Register a local git repo (console: `/repo add <path>`).
 | field | type | required | notes |
 | --- | --- | --- | --- |
 | `id` | string | no | client correlation id; the Foreman answers with `ack` {re: id} |
-| `path` | string | yes |  |
+| `path` | string | yes | |
 
 ```json
 {
@@ -1038,4 +1038,3 @@ Register a local git repo (console: `/repo add <path>`).
 | `/repo add <path>` | `repo.add {path}` |
 | `/pause @name`, `/resume @name`, `/stop @name`, `/spawn @name [taskId]` | `agent.action` (spawn: `arg` = task id) |
 | `/task <id> cancel\|retry\|prioritize [n]\|reassign <agent>` | `task.action` |
-

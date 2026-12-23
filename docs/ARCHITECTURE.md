@@ -5,7 +5,7 @@ Fonti: [SPEC.md](SPEC.md), [protocol.md](protocol.md), [README](../README.md) e 
 
 ## Due processi
 
-```
+```text
 Minecraft 26.3 + mod Fabric "agentcraft" (Java 25)
    ├─ lato integrated server: entità, blocchi, costruttore dell'HQ
    ├─ lato client: schermate, renderer, HUD, keybind
@@ -42,7 +42,7 @@ Foreman (Node.js >= 22 + TypeScript)
 ## Moduli del Foreman (`foreman/src`)
 
 | File | Ruolo |
-|---|---|
+| --- | --- |
 | `main.ts`, `config.ts`, `context.ts`, `runfile.ts` | avvio, configurazione, contesto, file di esecuzione |
 | `server.ts`, `protocol.ts`, `protocol-examples.ts` | server WebSocket e protocollo |
 | `foreman.ts`, `cast.ts`, `bus.ts` | orchestrazione, agenti, messaggistica |

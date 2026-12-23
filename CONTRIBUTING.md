@@ -22,6 +22,28 @@ AgentCraft has three areas:
 - `tools/` — development and recording scripts. Run `npm ci` there before
   using them.
 
+## Markdown style
+
+Markdown is linted with markdownlint using the profile in `.markdownlint.json`
+(the old `.markdownlint.yml` was merged into it). The profile exists so the
+documentation keeps its own voice instead of the linter defaults:
+
+- `MD013` (line length) is set to 120 for lines and headings and does not
+  check tables or code blocks: prose and reference tables read better on one
+  line up to 120 characters, and tables cannot be wrapped without breaking
+  them.
+- `MD033` (inline HTML) is off: the README and the docs use `<div>`, `<table>`,
+  `<img>`, `<kbd>` and `<details>` on purpose for layout.
+- `MD041` (first line must be a top-level heading) is off: `README.md` opens
+  with the centred hero `<div>`.
+- `MD024` only checks sibling headings (`siblings_only`): the CHANGELOG repeats
+  `### Added` and friends under each version, which is correct.
+- `MD060` (table column style) uses `compact`, which matches the existing
+  tables (`| cell |`), so the fixer only normalises the delimiter rows.
+
+Run it with `npx markdownlint-cli2 "**/*.md"` (or `--fix` to apply the
+automatic fixes) from the repository root.
+
 ## Pull requests
 
 - Keep each pull request to a single coherent change.

@@ -1,0 +1,19 @@
+{
+  "MD013": {
+    "line_length": 120,
+    "heading_line_length": 120,
+    "tables": false,
+    "code_blocks": false
+  },
+  "MD024": {
+    "siblings_only": true
+  },
+  "MD033": false,
+  "MD041": false,
+  "MD043": {
+    "headings": ["?", "*"]
+  },
+  "MD060": {
+    "style": "compact"
+  }
+}

@@ -113,7 +113,8 @@ function table(schema: AnySchema, skip: string[] = []): string {
   for (const [k, v] of Object.entries(shape)) {
     if (skip.includes(k)) continue;
     const t = typeOf(v);
-    rows.push(`| \`${k}\` | ${t.type} | ${t.optional ? 'no' : 'yes'} | ${(t.desc ?? '').replace(/\|/g, '\\|')} |`);
+    const notes = (t.desc ?? '').replace(/\|/g, '\\|');
+    rows.push(`| \`${k}\` | ${t.type} | ${t.optional ? 'no' : 'yes'} |${notes ? ` ${notes} |` : ' |'}`);
   }
   return rows.join('\n');
 }
@@ -190,7 +191,7 @@ function build(): string {
   // eslint-disable-next-line xss/no-mixed-html -- plain text output / escaped content; not untrusted HTML sink
   out.push('| `/task <id> cancel\\|retry\\|prioritize [n]\\|reassign <agent>` | `task.action` |');
   out.push('');
-  return out.join('\n') + '\n';
+  return out.join('\n').replace(/\n+$/, '') + '\n';
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
