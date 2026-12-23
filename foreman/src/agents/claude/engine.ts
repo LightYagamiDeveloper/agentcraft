@@ -36,7 +36,7 @@ export class ClaudeEngine implements Engine {
     }
     const q = this.queryFn({ prompt: never(), options: { settingSources: [], persistSession: false, permissionMode: 'default', env: withAuthMode({ ...process.env }, this.cfg.useClaudeLogin) } });
     try {
-      const info = await Promise.race([q.accountInfo(), new Promise<never>((_, r) => setTimeout(() => r(new Error('timed out after 45s')), 45_000))]);
+      const info = await Promise.race([q.accountInfo(), new Promise<never>((_, r) => setTimeout(() => { r(new Error('timed out after 45s')); }, 45_000))]);
       const ok = !!(info.email || info.organization || (info.apiKeySource && info.apiKeySource !== 'none') || (info.tokenSource && info.tokenSource !== 'none') || (info.apiProvider && info.apiProvider !== 'firstParty'));
       if (!ok) throw new Error('not logged in');
       const account = this.cfg.useClaudeLogin
@@ -84,8 +84,8 @@ export class ClaudeEngine implements Engine {
       spawnClaudeCodeProcess: (o) => {
         const child = spawn(o.command, o.args, { cwd: o.cwd, env: o.env as NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'], signal: o.signal, windowsHide: true });
         child.stderr?.setEncoding('utf8');
-        child.stderr?.on('data', (s: string) => this.fm.log.debug(`[${agentId} stderr] ${s.trim().slice(0, 300)}`));
-        child.on('error', (e) => this.fm.log.debug(`[${agentId}] CLI process error: ${e.message}`));
+        child.stderr?.on('data', (s: string) => { this.fm.log.debug(`[${agentId} stderr] ${s.trim().slice(0, 300)}`); });
+        child.on('error', (e) => { this.fm.log.debug(`[${agentId}] CLI process error: ${e.message}`); });
         spec.onProcess(child);
         return child;
       },

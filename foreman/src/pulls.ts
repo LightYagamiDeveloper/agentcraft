@@ -45,8 +45,7 @@ const NO_HOOKS_DIR = path.join(os.tmpdir(), 'agentcraft-no-hooks-7f3e9c');
 
 function env(): NodeJS.ProcessEnv {
   const e: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', LC_ALL: 'C' };
-  for (const k of Object.keys(e)) if (GIT_REDIRECT_VARS.includes(k.toUpperCase())) delete e[k];
-  return e;
+  return Object.fromEntries(Object.entries(e).filter(([k]) => !GIT_REDIRECT_VARS.includes(k.toUpperCase())));
 }
 
 /** Is the repository's origin a GitHub repository? */

@@ -90,7 +90,7 @@ export class Foreman {
     this.log = opts.logger ?? consoleLogger('foreman', { debug: opts.config.debug, quiet: opts.config.quiet });
     this.store = new Store(opts.config.dataDir);
     const now = opts.now ?? Date.now;
-    this.ctx = { store: this.store, emit: (m) => this.emit(m), now, log: this.log };
+    this.ctx = { store: this.store, emit: (m) => { this.emit(m); }, now, log: this.log };
     this.tasks = new TaskGraph(this.ctx);
     this.bus = new MessageBus(this.ctx);
     this.memory = new Memory(this.ctx, path.join(opts.config.dataDir, 'memory'));
@@ -106,7 +106,7 @@ export class Foreman {
     this.status = { version: FOREMAN_VERSION, backend: opts.config.backend, auth: opts.config.backend === 'sim' ? 'ok' : 'unknown', userName: userName() };
     if (opts.config.backend === 'sim') this.status.message = 'Simulated team (sim backend)';
     this.initRoster();
-    this.decisions.onCreated((d) => this.onDecisionCreated(d));
+    this.decisions.onCreated((d) => { this.onDecisionCreated(d); });
   }
 
   // ---- event plumbing ---------------------------------------------------------------------
@@ -215,7 +215,7 @@ export class Foreman {
       if (v === undefined) continue;
       if (v === null) {
         if (a[k] !== undefined) {
-          delete a[k];
+          Reflect.deleteProperty(a, k);
           changed = true;
         }
       } else if (a[k] !== v) {
@@ -246,7 +246,7 @@ export class Foreman {
     buf.push(entry);
     this.logBuffers.set(agentId, buf);
     if (!this.logTimer) {
-      this.logTimer = setTimeout(() => this.flushLogs(), 30);
+      this.logTimer = setTimeout(() => { this.flushLogs(); }, 30);
       this.logTimer.unref?.();
     }
   }
@@ -400,7 +400,7 @@ export class Foreman {
       } catch (e) {
         if (e instanceof RepoError && e.code === 'empty' && task && d.repoId && d.worktree) {
           // nothing to merge (a report or investigation): the task is simply done
-          await this.repos.abandon(d.repoId, d.worktree, `agentcraft: ${task.id} (no changes)`).catch((err) => this.log.warn(`abandon: ${(err as Error).message}`));
+          await this.repos.abandon(d.repoId, d.worktree, `agentcraft: ${task.id} (no changes)`).catch((err) => { this.log.warn(`abandon: ${(err as Error).message}`); });
           this.tasks.setStatus(task.id, 'done', { force: true });
           this.bus.feed('merge', `Nothing to merge for ${task.id} (no file changes): closed as done`, { agentId: d.agentId });
           this.notify('info', `${task.id} had no changes: closed as done`);
@@ -431,7 +431,7 @@ export class Foreman {
         this.bus.feed('error', `Merge refused: ${reason}`, { agentId: d.agentId });
         this.notify('warn', `Merge refused: ${truncate(reason, 160)}`, d.id);
         // broadcast the repo as it is now (e.g. dirty=true), so the mod can show why
-        if (d.repoId && this.repos.get(d.repoId)) await this.repos.refresh(d.repoId).catch((err) => this.log.warn(`refresh ${d.repoId}: ${(err as Error).message}`));
+        if (d.repoId && this.repos.get(d.repoId)) await this.repos.refresh(d.repoId).catch((err) => { this.log.warn(`refresh ${d.repoId}: ${(err as Error).message}`); });
       }
     } else if (option === 'Request changes') {
       if (task && task.status !== 'doing') {
@@ -439,7 +439,7 @@ export class Foreman {
         if (d.answer?.text) this.tasks.update(task.id, { summary: `Changes requested: ${d.answer.text}` });
       }
     } else if (option === 'Reject') {
-      if (d.repoId && d.worktree) await this.repos.abandon(d.repoId, d.worktree).catch((e) => this.log.warn(`abandon: ${(e as Error).message}`));
+      if (d.repoId && d.worktree) await this.repos.abandon(d.repoId, d.worktree).catch((e) => { this.log.warn(`abandon: ${(e as Error).message}`); });
       if (task) {
         this.tasks.setStatus(task.id, 'cancelled', { force: true });
         for (const dep of this.tasks.dependents(task.id)) {
@@ -636,7 +636,7 @@ export class Foreman {
         this.log.warn(`repo ${r.id} path is gone: ${r.path}`);
         continue;
       }
-      await this.repos.refresh(r.id).catch((e) => this.log.warn(`refresh ${r.id}: ${(e as Error).message}`));
+      await this.repos.refresh(r.id).catch((e) => { this.log.warn(`refresh ${r.id}: ${(e as Error).message}`); });
     }
     this.repos.startPolling(this.config.repoPollMs);
     await backend.start();

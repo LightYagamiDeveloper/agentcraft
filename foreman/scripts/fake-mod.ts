@@ -91,7 +91,7 @@ function printDecision(d: Decision): void {
   out(paint('yellow', `+-- DECISION ${d.id} [${kind}] from ${name(d.agentId)}${d.taskId ? ` (task ${d.taskId})` : ''}`));
   out(paint('yellow', `|   ${d.question}`));
   if (d.context) for (const l of d.context.split('\n').slice(0, 6)) out(paint('yellow', `|   ${paint('dim', l)}`));
-  d.options.forEach((o, i) => out(paint('yellow', `|   ${i + 1}) ${o}`)));
+  d.options.forEach((o, i) => { out(paint('yellow', `|   ${i + 1}) ${o}`)); });
   out(paint('yellow', `+-- answer: /answer ${d.id} <1-${d.options.length || 1}>${d.kind === 'question' ? ' [free text]' : ''}${d.kind === 'merge' ? `   (review: /diff ${d.worktree})` : ''}`));
 }
 
@@ -251,7 +251,7 @@ function onMessage(m: ServerMessage): void {
       const prev = S.goals.get(m.goal.id);
       S.goals.set(m.goal.id, m.goal);
       if (!prev || prev.status !== m.goal.status || Math.round(prev.progress * 100) !== Math.round(m.goal.progress * 100)) out(`${paint('green', '[goal]')} ${m.goal.id} ${m.goal.status} ${Math.round(m.goal.progress * 100)}% ${m.goal.text}`);
-      if (m.goal.status === 'done' && flags['exit-on-goal-done']) setTimeout(() => finish(0), 1500);
+      if (m.goal.status === 'done' && flags['exit-on-goal-done']) setTimeout(() => { finish(0); }, 1500);
       break;
     }
     case 'feed.add':
@@ -324,7 +324,7 @@ async function command(line: string): Promise<void> {
       let id = args[0] && /^d\d+$/.test(args[0]) ? args.shift()! : undefined;
       const open = [...S.decisions.values()].filter((d) => d.status === 'open').sort((a, b) => a.createdAt - b.createdAt);
       const d = id ? S.decisions.get(id) : open[0];
-      if (!d) return out(paint('red', 'no open decision'));
+      if (!d) { out(paint('red', 'no open decision')); return; }
       id = d.id;
       const first = args[0];
       const n = first && /^\d+$/.test(first) ? Number(first) : undefined;
@@ -342,7 +342,7 @@ async function command(line: string): Promise<void> {
     case 'diff': {
       const target = args[0];
       // eslint-disable-next-line xss/no-mixed-html -- plain text output / escaped content; not untrusted HTML sink
-      if (!target) return out('usage: /diff <worktree|dN>');
+      if (!target) { out('usage: /diff <worktree|dN>'); return; }
       let repoId = [...S.repos.values()][0]?.id;
       let wt = target;
       const d = /^d\d+$/.test(target) ? S.decisions.get(target) : undefined;
@@ -352,7 +352,7 @@ async function command(line: string): Promise<void> {
       } else {
         for (const r of S.repos.values()) if (r.worktrees.some((w) => w.id === target)) repoId = r.id;
       }
-      if (!repoId) return out(paint('red', 'no repo'));
+      if (!repoId) { out(paint('red', 'no repo')); return; }
       send({ type: 'diff.request', requestId: `r${++msgSeq}`, repoId, worktree: wt });
       return;
     }
@@ -365,12 +365,12 @@ async function command(line: string): Promise<void> {
     case 'resume':
     case 'stop':
     case 'spawn':
-      if (!args[0]) return out(`usage: /${cmd} @name`);
+      if (!args[0]) { out(`usage: /${cmd} @name`); return; }
       send({ type: 'agent.action', agentId: args[0].replace(/^@/, ''), action: cmd, ...(args[1] ? { arg: args[1] } : {}) });
       return;
     case 'task':
       // eslint-disable-next-line xss/no-mixed-html -- plain text output / escaped content; not untrusted HTML sink
-      if (!args[0] || !args[1]) return out('usage: /task <id> cancel|retry|prioritize [n]|reassign <agent>');
+      if (!args[0] || !args[1]) { out('usage: /task <id> cancel|retry|prioritize [n]|reassign <agent>'); return; }
       send({ type: 'task.action', taskId: args[0], action: args[1], ...(args[2] ? { arg: args[2].replace(/^@/, '') } : {}) });
       return;
     case 'status':
@@ -388,7 +388,7 @@ async function command(line: string): Promise<void> {
     case 'memory': {
       if (args[0]) {
         const e = S.memory.get(args[0]) ?? [...S.memory.values()].find((x) => x.id.endsWith(args[0]!));
-        if (!e) return out('no such memory');
+        if (!e) { out('no such memory'); return; }
         out(paint('bold', `# ${e.title} (${e.id})`));
         for (const l of e.body.split('\n')) out(`  ${l}`);
       } else for (const e of S.memory.values()) out(`${e.id}  "${e.title}"  by ${name(e.author)}`);
@@ -450,14 +450,14 @@ connect();
 
 let queue: Promise<void> = Promise.resolve();
 const enqueueCmd = (l: string) => {
-  queue = queue.then(() => command(l)).catch((e) => out(paint('red', String(e))));
+  queue = queue.then(() => command(l)).catch((e) => { out(paint('red', String(e))); });
 };
 
 if (typeof flags.script === 'string') {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- dynamic path is intentional and constrained by caller/workspace boundary
   const lines = fsx.readFileSync(flags.script, 'utf8').split(/\r?\n/); // nosemgrep -- dynamic path is intentional and constrained by caller/workspace boundary
   // give the snapshot a moment before running the script
-  void waitFor((m) => m.type === 'snapshot', 30_000).then(() => lines.forEach(enqueueCmd));
+  void waitFor((m) => m.type === 'snapshot', 30_000).then(() => { lines.forEach(enqueueCmd); });
 }
 
 if (typeof flags.commands === 'string') {
@@ -490,4 +490,4 @@ if (!flags.script && process.stdin.readable) {
   rl.on('line', enqueueCmd);
 }
 
-if (flags.timeout) setTimeout(() => finish(0), Number(flags.timeout) * 1000);
+if (flags.timeout) setTimeout(() => { finish(0); }, Number(flags.timeout) * 1000);

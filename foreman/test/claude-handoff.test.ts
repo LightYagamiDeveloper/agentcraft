@@ -68,7 +68,7 @@ function fake(calls: Call[], scripts: Record<string, Script>) {
     const lead = 'create_task' in tools(options);
     const agent = lead ? 'marlow' : (/[\\/](\w+)-t\d+(-\d+)?$/.exec(options.cwd!)?.[1] ?? '?');
     calls.push({ agent, prompt: p });
-    const aborted = new Promise<never>((_, reject) => options.abortController!.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }));
+    const aborted = new Promise<never>((_, reject) => { options.abortController!.signal.addEventListener('abort', () => { reject(new Error('aborted')); }, { once: true }); });
     aborted.catch(() => undefined);
     const closers: Array<() => void> = [];
     async function* run(): AsyncGenerator<SDKMessage> {
@@ -84,7 +84,7 @@ function fake(calls: Call[], scripts: Record<string, Script>) {
     }
     return Object.assign(run(), {
       close() {
-        closers.forEach((f) => f());
+        closers.forEach((f) => { f(); });
       },
       accountInfo: async () => ({ email: 'x' }),
     });

@@ -43,7 +43,7 @@ function fake(mode: Mode, calls: Call[]) {
     const p = String(prompt);
     const lead = 'create_task' in tools(options);
     calls.push({ prompt: p, cwd: options.cwd!, lead, ...(options.resume ? { resume: options.resume } : {}) });
-    const aborted = new Promise<never>((_, reject) => options.abortController!.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }));
+    const aborted = new Promise<never>((_, reject) => { options.abortController!.signal.addEventListener('abort', () => { reject(new Error('aborted')); }, { once: true }); });
     async function* run(): AsyncGenerator<SDKMessage> {
       if (lead) {
         if (p.startsWith('Review request')) {
@@ -78,7 +78,7 @@ function fake(mode: Mode, calls: Call[]) {
 let h0: Harness;
 
 const cleanup: string[] = [];
-afterAll(() => cleanup.forEach(rmrf));
+afterAll(() => { cleanup.forEach(rmrf); });
 
 async function boot(home: string, repo: string, mode: Mode, calls: Call[]): Promise<{ h: Harness; b: ClaudeBackend }> {
   const h = makeForeman(home, ['--backend', 'claude', '--workers', 'kit', '--repo', repo]);

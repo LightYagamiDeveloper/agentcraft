@@ -1,6 +1,6 @@
 // Display names for models, shown on the agents' nameplates ("Opus 5.5", "GPT-6 Astra").
 
-const cap = (w: string) => (w ? w[0]!.toUpperCase() + w.slice(1) : w);
+const cap = (w: string) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w);
 const digits = (s: string) => s.length > 0 && [...s].every((c) => c >= '0' && c <= '9');
 const CLAUDE_FAMILIES = new Set(['opus', 'sonnet', 'haiku', 'fable']);
 
@@ -14,25 +14,22 @@ function withoutSuffix(model: string): string {
 function claudeLabel(model: string): string | undefined {
   let id = withoutSuffix(model).toLowerCase();
   if (id.startsWith('claude-')) id = id.slice(7);
-  const tokens = id.split('-');
-  const family = tokens[0]!;
-  if (!CLAUDE_FAMILIES.has(family)) return undefined;
+  const [family = '', ...rest] = id.split('-');
+  if (!CLAUDE_FAMILIES.has(family) || rest.length > 3 || !rest.every(digits)) return undefined;
   let major: string | undefined;
   let minor: string | undefined;
-  if (tokens.length === 1) {
-    // family only
-  } else if (tokens.length === 2 && digits(tokens[1]!)) {
-    major = tokens[1]!;
-  } else if (tokens.length === 3 && digits(tokens[1]!) && digits(tokens[2]!)) {
-    major = tokens[1]!;
-    if (tokens[2]?.length <= 2) minor = tokens[2]!;
-    else if (tokens[2]!.length !== 8) return undefined;
-  } else if (tokens.length === 4 && digits(tokens[1]!) && digits(tokens[2]!) && digits(tokens[3]!)) {
-    if (tokens[2]!.length > 2 || tokens[3]!.length !== 8) return undefined;
-    major = tokens[1]!;
-    minor = tokens[2]!;
-  } else {
-    return undefined;
+  if (rest.length === 1) {
+    major = rest[0] ?? '';
+  } else if (rest.length === 2) {
+    major = rest[0] ?? '';
+    const min = rest[1] ?? '';
+    if (min.length <= 2) minor = min;
+    else if (min.length !== 8) return undefined;
+  } else if (rest.length === 3) {
+    const min = rest[1] ?? '';
+    if (min.length > 2 || (rest[2] ?? '').length !== 8) return undefined;
+    major = rest[0] ?? '';
+    minor = min;
   }
   return [cap(family), major ? `${major}${minor ? `.${minor}` : ''}` : ''].filter(Boolean).join(' ');
 }

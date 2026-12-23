@@ -17,7 +17,7 @@ const init = (s: string) => m({ type: 'system', subtype: 'init', session_id: s, 
 const ok = (s: string) => m({ type: 'result', subtype: 'success', is_error: false, result: 'ok', num_turns: 1, total_cost_usd: 0.001, session_id: s, duration_ms: 1, duration_api_ms: 1, usage: {}, modelUsage: {}, permission_denials: [] });
 
 const cleanup: string[] = [];
-afterAll(() => cleanup.forEach(rmrf));
+afterAll(() => { cleanup.forEach(rmrf); });
 
 describe('claude backend: messages to idle workers', () => {
   it('tells the lead that an idle worker will not read a message, and to create a task instead', async () => {
