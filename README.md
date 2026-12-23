@@ -53,7 +53,7 @@ Close the game and the agents keep working. Open it again and the studio catches
 <tr>
 <td width="50%" valign="top">
 
-**1. You give a goal.** Press <kbd>`</kbd> and type it. `@juniper` messages a specific agent, with
+**1. You give a goal.** Press <kbd>\`</kbd> and type it. `@juniper` messages a specific agent, with
 Tab completion.
 
 <img src="docs/img/readme/console.jpg" alt="The command console with agent autocomplete">
@@ -254,7 +254,7 @@ model it runs, like **Opus 5.5** or **GPT-6 Astra**, so a mixed team is easy to 
 ## Controls
 
 | Key | What it does |
-|---|---|
+| --- | --- |
 | <kbd>`</kbd> | Open the **console** |
 | <kbd>J</kbd> | **Answer decisions**: questions, permission prompts and merges, oldest first |
 | <kbd>Enter</kbd> on a terminal block | Open the console |
@@ -266,7 +266,7 @@ All keys can be rebound in Options, Controls.
 **Console commands.** Plain text starts a new goal. `@name message` talks to an agent.
 
 | Command | |
-|---|---|
+| --- | --- |
 | `/answer [d4] <n or option> [text]` | Answer an open decision |
 | `/diff [worktree or @agent]` | Review a worktree's changes |
 | `/status` | Goal, agents, tasks, decisions and spend |
@@ -345,7 +345,7 @@ uses. Their monitors show tokens per turn instead of dollars.
 ## Project layout
 
 | Path | What lives there |
-|---|---|
+| --- | --- |
 | [`foreman/`](foreman) | The orchestrator: agents, task graph, memory, decisions, git safety, with its Vitest suite |
 | [`mod/`](mod) | The Fabric mod: HQ builder, agents, displays, screens, HUD |
 | [`assets-src/`](assets-src) | Scripts that generate every skin, block texture and UI sprite |
@@ -366,8 +366,8 @@ node tools/qa.mjs --home .agentcraft-home  # capture the 10 shot QA gallery
 Every visual in this README was captured in game through the **DevBridge**, a small localhost API in
 the mod that scripts use to move the camera and take screenshots. Start with
 [mod/DEV.md](mod/DEV.md) and [mod/FEATURES.md](mod/FEATURES.md) for the mod,
-[foreman/README.md](foreman/README.md) for the orchestrator, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the architecture overview and [docs/QA.md](docs/QA.md) for the
-screenshot suite.
+[foreman/README.md](foreman/README.md) for the orchestrator, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the
+architecture overview and [docs/QA.md](docs/QA.md) for the screenshot suite.
 
 <br>
 
