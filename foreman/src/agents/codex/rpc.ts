@@ -63,7 +63,7 @@ export class AppServer {
       });
     });
     const rl = readline.createInterface({ input: this.child.stdout! });
-    rl.on('line', (line) => this.onLine(line));
+    rl.on('line', (line) => { this.onLine(line); });
   }
 
   /** The last lines the server wrote to stderr (for error messages). */
@@ -152,8 +152,8 @@ export class AppServer {
         return;
       }
       handler(method, m.params)
-        .then((result) => this.write({ id, result }))
-        .catch((e: Error) => this.write({ id, error: { code: -32000, message: e.message } }));
+        .then((result) => { this.write({ id, result }); })
+        .catch((e: Error) => { this.write({ id, error: { code: -32000, message: e.message } }); });
       return;
     }
     if (m.method !== undefined) for (const h of this.notificationHandlers) h(m.method, m.params);

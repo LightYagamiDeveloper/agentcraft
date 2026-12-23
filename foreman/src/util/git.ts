@@ -50,9 +50,7 @@ const BASE_ARGS = [
  * repository by cwd. Explicit `opts.env` entries (a temp GIT_INDEX_FILE) are added back on top.
  */
 function baseEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const k of Object.keys(env)) if (GIT_REDIRECT_VARS.includes(k.toUpperCase())) delete env[k];
-  return env;
+  return Object.fromEntries(Object.entries(process.env).filter(([k]) => !GIT_REDIRECT_VARS.includes(k.toUpperCase())));
 }
 
 export async function git(cwd: string, args: string[], opts: GitOptions = {}): Promise<RunResult> {

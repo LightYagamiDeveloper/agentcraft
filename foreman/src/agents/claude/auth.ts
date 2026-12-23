@@ -43,10 +43,8 @@ export function detectApiAuth(env: NodeJS.ProcessEnv = process.env): ApiAuth {
  * never logged.
  */
 export function withAuthMode(env: Record<string, string | undefined>, useClaudeLogin: boolean): Record<string, string | undefined> {
-  const out = { ...env };
   const drop = useClaudeLogin ? API_KEY_VARS : CLAUDE_LOGIN_VARS;
-  for (const k of Object.keys(out)) if (drop.includes(k.toUpperCase())) delete out[k];
-  return out;
+  return Object.fromEntries(Object.entries(env).filter(([k]) => !drop.includes(k.toUpperCase())));
 }
 
 export const NO_API_AUTH_MESSAGE =

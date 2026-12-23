@@ -8,7 +8,7 @@ import type { Agent } from '../src/protocol.js';
 import { demoRepo, makeForeman, rmrf, tempDir } from './helpers.js';
 
 const cleanup: string[] = [];
-afterAll(() => cleanup.forEach(rmrf));
+afterAll(() => { cleanup.forEach(rmrf); });
 
 async function hold(home: string, repo: string, variant: string[]) {
   const h = makeForeman(home, ['--backend', 'sim', '--repo', repo, '--no-ambient', '--showcase', ...variant]);

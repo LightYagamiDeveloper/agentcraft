@@ -23,8 +23,8 @@ function connect(port: number, origin?: string): Promise<Client> {
       ws,
       msgs: [],
       invalid: [],
-      send: (o) => ws.send(JSON.stringify({ v: 1, ...o })),
-      close: () => ws.close(),
+      send: (o) => { ws.send(JSON.stringify({ v: 1, ...o })); },
+      close: () => { ws.close(); },
     };
     ws.on('message', (d) => {
       const raw = JSON.parse(d.toString());
@@ -32,9 +32,9 @@ function connect(port: number, origin?: string): Promise<Client> {
       if (r.success) c.msgs.push(r.data);
       else c.invalid.push(`${raw.type}: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
     });
-    ws.once('open', () => resolve(c));
+    ws.once('open', () => { resolve(c); });
     ws.once('error', reject);
-    ws.once('unexpected-response', (_req, res) => reject(new Error(`HTTP ${res.statusCode}`)));
+    ws.once('unexpected-response', (_req, res) => { reject(new Error(`HTTP ${res.statusCode}`)); });
   });
 }
 
@@ -141,8 +141,8 @@ describe('WebSocket server + sim backend', () => {
     await expect(
       new Promise((resolve, reject) => {
         const ws = new WebSocket(`ws://127.0.0.1:${port}`, { headers: { Host: `evil.example:${port}` } });
-        ws.once('open', () => resolve('open'));
-        ws.once('unexpected-response', (_req, res) => reject(new Error(`HTTP ${res.statusCode}`)));
+        ws.once('open', () => { resolve('open'); });
+        ws.once('unexpected-response', (_req, res) => { reject(new Error(`HTTP ${res.statusCode}`)); });
         ws.once('error', reject);
       }),
     ).rejects.toThrow(/HTTP 401/);

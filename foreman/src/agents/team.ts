@@ -183,9 +183,9 @@ export class TeamBackend implements Backend {
       onReview: () => {
         /* handled after the worker's turn ends (CI then review) */
       },
-      onChangesRequested: (taskId, feedback) => this.sendBackToWorker(taskId, `Marlow reviewed your work on ${taskId} and asks for changes:\n${feedback}\n\nMake the changes, re-run the tests, then update_task("${taskId}", status "review", summary).`),
-      onTasksChanged: () => this.tick(),
-      onMergeRequested: (taskId) => this.fm.log.info(`merge decision opened for ${taskId}`),
+      onChangesRequested: (taskId, feedback) => { this.sendBackToWorker(taskId, `Marlow reviewed your work on ${taskId} and asks for changes:\n${feedback}\n\nMake the changes, re-run the tests, then update_task("${taskId}", status "review", summary).`); },
+      onTasksChanged: () => { this.tick(); },
+      onMergeRequested: (taskId) => { this.fm.log.info(`merge decision opened for ${taskId}`); },
       onWaiting: (agentId, waiting) => {
         if (waiting) this.waitingUser.add(agentId);
         else this.waitingUser.delete(agentId);
@@ -278,7 +278,7 @@ export class TeamBackend implements Backend {
     }
     // the user's messages that no agent read before the restart
     for (const id of [LEAD, ...this.team]) this.deliverPending(id);
-    void this.fm.repos.sweepPendingRemovals().catch((e) => this.fm.log.debug(`sweep: ${(e as Error).message}`));
+    void this.fm.repos.sweepPendingRemovals().catch((e) => { this.fm.log.debug(`sweep: ${(e as Error).message}`); });
     this.tick();
   }
 
@@ -334,7 +334,7 @@ export class TeamBackend implements Backend {
     for (const d of this.fm.decisions.open().filter((x) => x.kind === 'permission')) this.fm.decisions.cancel(d.id, 'Foreman restarted');
     for (const [agentId, inf] of Object.entries(st.inflight)) {
       if (this.isStopped(agentId) || !this.fm.agent(agentId)) {
-        delete st.inflight[agentId];
+        Reflect.deleteProperty(st.inflight, agentId);
         continue;
       }
       const openQ = this.openQuestion(agentId);
@@ -427,7 +427,7 @@ export class TeamBackend implements Backend {
    * reused). Only processes that are still the same ones (pid + creation time) are killed.
    */
   private reap(r: Running, graceMs = 4000): Promise<void> {
-    r.reaping ??= this.doReap(r, graceMs).catch((e) => this.fm.log.warn(`clean-up of ${r.job.agentId}'s turn: ${(e as Error).message}`));
+    r.reaping ??= this.doReap(r, graceMs).catch((e) => { this.fm.log.warn(`clean-up of ${r.job.agentId}'s turn: ${(e as Error).message}`); });
     return r.reaping;
   }
 
@@ -435,10 +435,10 @@ export class TeamBackend implements Backend {
     const child = r.child;
     if (!child?.pid) return;
     if (alive(child)) {
-      await Promise.race([new Promise<void>((res) => child.once('exit', () => res())), sleep(graceMs)]);
+      await Promise.race([new Promise<void>((res) => child.once('exit', () => { res(); })), sleep(graceMs)]);
       if (alive(child)) {
         killTree(child);
-        await Promise.race([new Promise<void>((res) => child.once('exit', () => res())), sleep(2000)]);
+        await Promise.race([new Promise<void>((res) => child.once('exit', () => { res(); })), sleep(2000)]);
       }
     }
     const snapshot = r.tree ? await r.tree : undefined;
@@ -605,7 +605,7 @@ export class TeamBackend implements Backend {
       if (prev.status === 'active') {
         // nobody prepared the hand-off (e.g. reconciled after a restart): finish it here
         if (this.lastTurn.get(prev.agentId)?.job.taskId === t.id) await this.quiesce(prev.agentId);
-        await this.fm.repos.abandon(t.repoId!, prev.id, `agentcraft: ${t.id} work in progress (handed to ${this.fm.nameOf(agentId)})`).catch((e) => this.fm.log.warn(`abandon ${prev.id}: ${(e as Error).message}`));
+        await this.fm.repos.abandon(t.repoId!, prev.id, `agentcraft: ${t.id} work in progress (handed to ${this.fm.nameOf(agentId)})`).catch((e) => { this.fm.log.warn(`abandon ${prev.id}: ${(e as Error).message}`); });
       }
       if ((await this.fm.repos.commitsAhead(t.repoId!, prev.branch, prev.base)) > 0) {
         startPoint = prev.branch;
@@ -787,7 +787,7 @@ export class TeamBackend implements Backend {
       const model = engine.model(role);
       this.fm.agentLog(agentId, 'text', `${resume ? 'Resuming' : 'Starting'} ${job.kind}${job.taskId ? ` ${job.taskId}` : ''} (${engine.id === 'claude' ? model : `${engine.label} ${model}`})`);
       if (job.kind === 'followup' || job.resumed) this.fm.agentLog(agentId, 'text', truncate(job.prompt, 400));
-      const timer = setTimeout(() => this.abortTurn(entry, 'timeout'), TURN_TIMEOUT_MS);
+      const timer = setTimeout(() => { this.abortTurn(entry, 'timeout'); }, TURN_TIMEOUT_MS);
       timer.unref?.();
       // messages that arrived while the agent was not in a turn ride along with this prompt
       const unread = this.fm.bus.inbox(agentId, { markRead: true });
@@ -844,7 +844,7 @@ export class TeamBackend implements Backend {
     // an aborted turn's CLI and its processes must not linger (they would keep working); started
     // before anything is re-queued, so the next turn of this agent waits for it
     if (reason) void this.reap(entry);
-    delete this.st.inflight[agentId];
+    Reflect.deleteProperty(this.st.inflight, agentId);
     this.fm.store.markDirty();
     if (reason === 'pause') {
       const next: Job = { ...job, fresh: false, resumed: true, prompt: `${userName()} paused you and has now resumed you. Any question you had open was withdrawn; ask again if you still need it. Continue your current job.` };
@@ -860,9 +860,9 @@ export class TeamBackend implements Backend {
       if (a?.taskId === job.taskId) this.fm.setAgent(agentId, { state: 'idle', station: 'lounge', activity: 'task cancelled', taskId: null, worktree: null });
     } else if (reason === 'timeout') {
       this.fm.agentLog(agentId, 'error', `turn timed out after ${TURN_TIMEOUT_MS / 60_000} min`);
-      await this.afterTurn(job, { isError: true, subtype: 'timeout', errors: ['turn timed out'] }).catch((e) => this.fm.log.error(`afterTurn ${agentId}: ${(e as Error).stack ?? e}`));
+      await this.afterTurn(job, { isError: true, subtype: 'timeout', errors: ['turn timed out'] }).catch((e) => { this.fm.log.error(`afterTurn ${agentId}: ${(e as Error).stack ?? e}`); });
     } else {
-      await this.afterTurn(job, stats).catch((e) => this.fm.log.error(`afterTurn ${agentId}: ${(e as Error).stack ?? e}`));
+      await this.afterTurn(job, stats).catch((e) => { this.fm.log.error(`afterTurn ${agentId}: ${(e as Error).stack ?? e}`); });
     }
     this.pump(agentId);
     // the user's messages that came after the agent's last tool call: answer them now
@@ -1072,7 +1072,7 @@ export class TeamBackend implements Backend {
     // every unread message from the user to this agent goes into one follow-up
     const mine = this.fm.bus.inbox(id).filter((m) => m.from === 'user' && (m.to === id || (to === 'all' && m.to === 'all')));
     const body = mine.length ? mine.map((m) => m.text).join('\n\n') : text;
-    const consume = () => this.fm.bus.markRead(id, mine.map((m) => m.id));
+    const consume = () => { this.fm.bus.markRead(id, mine.map((m) => m.id)); };
     const prompt = `Message from ${userName()}: ${body}\n\n${note ? `${note}\n\n` : ''}Respond briefly with send_message(to "user") and act on it if needed (lead: create or update tasks; worker: adjust your work).`;
     if (id === LEAD) {
       const goal = this.fm.currentGoal();

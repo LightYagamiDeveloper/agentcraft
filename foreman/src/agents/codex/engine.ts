@@ -106,8 +106,7 @@ export class CodexEngine implements Engine {
     const localAppData = path.join(this.fm.config.dataDir, 'codex-localappdata');
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- dynamic path is intentional and constrained by caller/workspace boundary
     fsx.mkdirSync(localAppData, { recursive: true }); // nosemgrep -- dynamic path is intentional and constrained by caller/workspace boundary
-    const isolated = { ...env };
-    for (const key of Object.keys(isolated)) if (key.toUpperCase() === 'LOCALAPPDATA') delete isolated[key];
+    const isolated: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(env).filter(([key]) => key.toUpperCase() !== 'LOCALAPPDATA'));
     isolated.LOCALAPPDATA = localAppData;
     return isolated;
   }
@@ -174,7 +173,7 @@ export class CodexEngine implements Engine {
       cwd,
       env: serverEnv,
       ...(this.opts.args ? { args: this.opts.args } : {}),
-      onStderr: (s) => this.fm.log.debug(`[${agentId} codex] ${s.trim().slice(0, 300)}`),
+      onStderr: (s) => { this.fm.log.debug(`[${agentId} codex] ${s.trim().slice(0, 300)}`); },
     });
     spec.onProcess(server.child);
     const tools = new Map(spec.tools.map((t) => [t.name, t]));
@@ -194,7 +193,7 @@ export class CodexEngine implements Engine {
 
     const onAbort = () => {
       if (threadId && turnId) server.request('turn/interrupt', { threadId, turnId }, 5_000).catch(() => undefined);
-      const t = setTimeout(() => server.close(), 2_000);
+      const t = setTimeout(() => { server.close(); }, 2_000);
       t.unref?.();
       finish();
     };

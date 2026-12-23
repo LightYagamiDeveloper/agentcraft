@@ -73,15 +73,15 @@ export class ForemanServer {
         },
       });
       this.wss = wss;
-      wss.once('error', (e) => reject(e));
+      wss.once('error', (e) => { reject(e); });
       wss.once('listening', () => {
         const addr = wss.address();
         this.port = typeof addr === 'object' && addr ? addr.port : this.opts.port;
-        wss.on('error', (e) => this.opts.log.error(`ws server: ${e.message}`));
+        wss.on('error', (e) => { this.opts.log.error(`ws server: ${e.message}`); });
         resolve(this.port);
       });
-      wss.on('connection', (ws, req) => this.onConnection(ws, req));
-      this.unsub = this.foreman.subscribe((m) => this.broadcast(m));
+      wss.on('connection', (ws, req) => { this.onConnection(ws, req); });
+      this.unsub = this.foreman.subscribe((m) => { this.broadcast(m); });
       this.heartbeat = setInterval(() => {
         for (const c of this.clients) {
           if (!c.alive) {
@@ -135,13 +135,13 @@ export class ForemanServer {
         // be lenient: treat the first intent as an implicit hello so tools can fire-and-forget
         client.hello = true;
       }
-      void this.foreman.handle(msg, (out) => this.send(client, out));
+      void this.foreman.handle(msg, (out) => { this.send(client, out); });
     });
     ws.on('close', () => {
       this.clients.delete(client);
       this.opts.log.info(`client #${client.id} disconnected`);
     });
-    ws.on('error', (e) => this.opts.log.warn(`client #${client.id}: ${e.message}`));
+    ws.on('error', (e) => { this.opts.log.warn(`client #${client.id}: ${e.message}`); });
   }
 
   private serialize(m: Outbound): string | undefined {
@@ -182,8 +182,8 @@ export class ForemanServer {
       }
     }
     await new Promise<void>((resolve) => {
-      if (!this.wss) return resolve();
-      this.wss.close(() => resolve());
+      if (!this.wss) { resolve(); return; }
+      this.wss.close(() => { resolve(); });
       setTimeout(() => {
         for (const c of this.clients) c.ws.terminate();
         resolve();

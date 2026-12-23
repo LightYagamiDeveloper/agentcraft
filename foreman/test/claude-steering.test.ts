@@ -33,7 +33,7 @@ function fake(calls: Call[], worker: Record<string, WorkerScript>) {
     const lead = 'create_task' in tools(options);
     const agent = lead ? 'marlow' : (/[\\/](\w+)-t\d+$/.exec(options.cwd!)?.[1] ?? '?');
     calls.push({ agent, prompt: p, cwd: options.cwd! });
-    const aborted = new Promise<never>((_, reject) => options.abortController!.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }));
+    const aborted = new Promise<never>((_, reject) => { options.abortController!.signal.addEventListener('abort', () => { reject(new Error('aborted')); }, { once: true }); });
     aborted.catch(() => undefined);
     async function* run(): AsyncGenerator<SDKMessage> {
       if (lead) {
@@ -56,7 +56,7 @@ function fake(calls: Call[], worker: Record<string, WorkerScript>) {
 }
 
 const cleanup: string[] = [];
-afterAll(() => cleanup.forEach(rmrf));
+afterAll(() => { cleanup.forEach(rmrf); });
 
 async function boot(workers: string, calls: Call[], worker: Record<string, WorkerScript>): Promise<{ h: Harness; repo: string }> {
   const home = tempDir();

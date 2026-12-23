@@ -46,9 +46,9 @@ function portAnswers(host: string, port: number, timeoutMs = 800): Promise<boole
       s.destroy();
       resolve(v);
     };
-    s.setTimeout(timeoutMs, () => done(false));
-    s.once('connect', () => done(true));
-    s.once('error', () => done(false));
+    s.setTimeout(timeoutMs, () => { done(false); });
+    s.once('connect', () => { done(true); });
+    s.once('error', () => { done(false); });
   });
 }
 

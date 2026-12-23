@@ -26,7 +26,7 @@ beforeAll(async () => {
   await git(work, ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'init']);
   await git(work, ['remote', 'add', 'origin', remote.replace(/\\/g, '/')]);
 });
-afterAll(() => rmrf(root));
+afterAll(() => { rmrf(root); });
 
 describe('git safety env', () => {
   it('control: without it, a push to the local remote works (so the checks below mean something)', async () => {

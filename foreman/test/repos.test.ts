@@ -301,7 +301,7 @@ describe('parseTestOutput', () => {
 
 describe('approved merges are made as the user', () => {
   const dirs: string[] = [];
-  afterAll(() => dirs.forEach(rmrf));
+  afterAll(() => { dirs.forEach(rmrf); });
 
   async function mergeOnce(args: string[], setup: (repo: string) => void) {
     const home2 = tempDir();

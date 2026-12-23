@@ -134,7 +134,6 @@ def nine(img, name, x, y, w, h):
     sl = MANIFEST[name]["slice"]
     l, t, r, b = sl["left"], sl["top"], sl["right"], sl["bottom"]
     sw, sh = s.size
-    cw, ch = sw - l - r, sh - t - b
     parts = {
         "tl": (0, 0, l, t), "tr": (sw - r, 0, sw, t), "bl": (0, sh - b, l, sh), "br": (sw - r, sh - b, sw, sh),
         "t": (l, 0, sw - r, t), "b": (l, sh - b, sw - r, sh), "l": (0, t, l, sh - b), "r": (sw - r, t, sw, sh - b),

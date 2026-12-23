@@ -382,11 +382,11 @@ export class SimDirector {
         .answerDecision(d.id, 0)
         .then(() => {
           // a refused merge re-opens the decision: try again a few times
-          if (this.fm.decisions.get(d.id)?.status === 'open' && n < 3) setTimeout(() => attempt(n + 1), 500 / this.cfg.speed).unref?.();
+          if (this.fm.decisions.get(d.id)?.status === 'open' && n < 3) setTimeout(() => { attempt(n + 1); }, 500 / this.cfg.speed).unref?.();
         })
-        .catch((e) => this.fm.log.warn(`sim auto-answer ${d.id}: ${(e as Error).message}`));
+        .catch((e) => { this.fm.log.warn(`sim auto-answer ${d.id}: ${(e as Error).message}`); });
     };
-    setTimeout(() => attempt(1), delay).unref?.();
+    setTimeout(() => { attempt(1); }, delay).unref?.();
   }
 
   /** Block until the decision is answered (ambient chatter while waiting). */
@@ -403,7 +403,7 @@ export class SimDirector {
         settled = true;
         return x;
       });
-      const stop = new Promise<never>((_, reject) => this.abort.signal.addEventListener('abort', () => reject(new Stopped()), { once: true }));
+      const stop = new Promise<never>((_, reject) => { this.abort.signal.addEventListener('abort', () => { reject(new Stopped()); }, { once: true }); });
       const ambient = (async () => {
         let n = 0;
         const wasOpen = d.status === 'open';

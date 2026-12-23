@@ -26,7 +26,7 @@ export function consoleLogger(prefix = 'foreman', opts: { debug?: boolean; quiet
     warn: (m) => {
       if (!opts.quiet) console.warn(`${stamp()} [${prefix}] WARN ${m}`);
     },
-    error: (m) => console.error(`${stamp()} [${prefix}] ERROR ${m}`),
+    error: (m) => { console.error(`${stamp()} [${prefix}] ERROR ${m}`); },
     debug: (m) => {
       if (opts.debug) console.log(`${stamp()} [${prefix}] debug ${m}`);
     },

@@ -87,7 +87,7 @@ export class SimBackend implements Backend {
   private launch(): void {
     if (this.running) return;
     const st = this.state;
-    const d = new SimDirector(this.fm, this.cfg, st, () => this.fm.store.markDirty());
+    const d = new SimDirector(this.fm, this.cfg, st, () => { this.fm.store.markDirty(); });
     this.director = d;
     d.instant = this.cfg.showcase && st.checkpoint !== this.cfg.showcaseAt;
     if (d.instant) this.fm.setStatus({ message: `Showcase: fast-forwarding to the ${this.cfg.showcaseAt === 'showcase-late' ? 'late ' : ''}showcase state...` });

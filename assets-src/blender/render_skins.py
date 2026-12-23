@@ -7,7 +7,6 @@ jobs.json = {"out_dir": str, "size": [w, h], "samples": int,
 Writes <out_dir>/<name>_<view>.png with transparent background.
 """
 import json
-import math
 import os
 import sys
 

@@ -83,7 +83,6 @@ export function gitSafetyEnv(base: NodeJS.ProcessEnv = process.env, opts: GitSaf
 
 /** process.env (or `base`) with the git safety variables applied (and git redirects removed). */
 export function withGitSafety(base: NodeJS.ProcessEnv = process.env, extra: Record<string, string> = {}, opts: GitSafetyOptions = {}): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...base };
-  for (const k of Object.keys(env)) if (GIT_REDIRECT_VARS.includes(k.toUpperCase())) delete env[k];
+  const env = Object.fromEntries(Object.entries(base).filter(([k]) => !GIT_REDIRECT_VARS.includes(k.toUpperCase())));
   return { ...env, ...gitSafetyEnv(base, opts), ...extra };
 }
