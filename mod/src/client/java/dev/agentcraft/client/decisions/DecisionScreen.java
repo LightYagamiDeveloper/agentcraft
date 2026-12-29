@@ -728,6 +728,8 @@ public class DecisionScreen extends Screen {
 						focusText(false);
 						status = null;
 					}
+					default -> {
+					}
 				}
 				return true;
 			}

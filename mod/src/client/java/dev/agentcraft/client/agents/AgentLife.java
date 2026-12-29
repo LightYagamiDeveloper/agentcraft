@@ -381,6 +381,8 @@ public final class AgentLife {
 			}
 			case IDLE -> {
 			}
+			default -> {
+			}
 			case SIT_IDLE -> {
 				arms(t, -0.55f, -0.16f, 0.05f, -0.55f, 0.16f, -0.05f);
 				sitLegs(t, 1f);

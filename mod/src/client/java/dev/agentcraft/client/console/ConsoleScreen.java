@@ -343,6 +343,8 @@ public class ConsoleScreen extends Screen {
 					errorShownAt = Util.getMillis();
 				}
 			}
+			default -> {
+			}
 		}
 	}
 
