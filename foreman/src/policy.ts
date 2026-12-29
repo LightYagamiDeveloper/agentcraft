@@ -1212,7 +1212,7 @@ function classifyGit(args: string[], sc: SegCtx): J {
   const sub = subWord.toLowerCase();
   const rest = args.slice(i + 1);
   if (PUSH_SUBS.has(sub)) return refuse(PUSH_DENY);
-  const flagged = (re: RegExp) => rest.some((a) => re.test(a));
+  const flagged = (re: RegExp | ((a: string) => boolean)) => rest.some((a) => typeof re === 'function' ? re(a) : re.test(a));
   // agents' commits are never signed (gitsafety.ts disables signing; refuse clearly instead)
   if (GIT_SIGNING_SUBS.has(sub)) {
     const p = parseGitArgs(rest, sub === 'commit' ? 'mFCct' : sub === 'commit-tree' ? 'mFp' : sub === 'rebase' ? 'xsXC' : sub === 'merge' || sub === 'pull' ? 'msXF' : 'mX', ['--message', '--file', '--author', '--date', '--exec', '--onto', '--strategy', '--strategy-option']);
@@ -1261,7 +1261,7 @@ function classifyGit(args: string[], sc: SegCtx): J {
   if (sub === 'filter-branch' || sub === 'filter-repo') return merge(j, exact(sc.env, `git ${sub} rewrites the history of every branch it is given (that can include the user's)`));
   if (sub === 'grep' && rest.some((a) => /^-O|^--open-files-in-pager/.test(a))) return merge(j, exact(sc.env, 'git grep -O runs a pager command'));
   if (GIT_READ.has(sub)) {
-    const names = rest.some((a) => /^(--name-only|--name-status|-l|-L|--files-with-matches|--files-without-match|--porcelain(=\S+)?|-s|--short|-z)$/.test(a));
+    const names = rest.some((a) => /^(--name-only|--name-status|-l|-L|--files-with-matches|--files-without-match|--porcelain(?:=.*)?|-s|--short|-z)$/.test(a));
     const pathsOut = !writesFile && (sub === 'ls-files' || (names && ['diff', 'ls-tree', 'status', 'grep', 'show', 'log', 'diff-tree'].includes(sub)));
     return done(`git ${sub}`, true, pathsOut ? { pathsOut: true } : {});
   }
@@ -1324,7 +1324,7 @@ function classifyGit(args: string[], sc: SegCtx): J {
       return capability('git init creates a repository', 'Bash:git init');
     case 'branch':
       if (listOnly(rest, BRANCH_LIST_FLAG)) return done('git branch (list)', true);
-      if (flagged(/^(-[a-zA-Z]*[dDfmMcC]|--delete|--force|--move|--copy|--set-upstream-to(=.*)?|-u|--unset-upstream|--edit-description|--track|--no-track)$/)) return merge(j, exact(sc.env, 'git branch moves, renames or deletes branches in the shared repository'));
+      if (flagged((a) => /^(--delete|--force|--move|--copy|--set-upstream-to(?:=.*)?|-u|--unset-upstream|--edit-description|--track|--no-track)$/.test(a) || (a.startsWith('-') && !a.startsWith('--') && /[dDfmMcC]/.test(a)))) return merge(j, exact(sc.env, 'git branch moves, renames or deletes branches in the shared repository'));
       return capability('git branch creates a branch in the shared repository', 'Bash:git branch create');
     case 'tag':
       if (listOnly(rest, TAG_LIST_FLAG)) return done('git tag (list)', true);

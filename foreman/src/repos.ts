@@ -80,8 +80,13 @@ export function parseTestOutput(text: string): { failures: string[]; summary?: s
     }
   }
   const nums: string[] = [];
-  for (const k of ['tests', 'pass', 'fail'] as const) {
-    const re = k === 'tests' ? /^(?:# |ℹ )tests (\d+)$/m : k === 'pass' ? /^(?:# |ℹ )pass (\d+)$/m : /^(?:# |ℹ )fail (\d+)$/m;
+    for (const k of ['tests', 'pass', 'fail'] as const) {
+    const re =
+      k === 'tests'
+        ? /^#?\s*tests\s+(\d+)$/m
+        : k === 'pass'
+          ? /^#?\s*pass\s+(\d+)$/m
+          : /^#?\s*fail\s+(\d+)$/m;
     const m = re.exec(text);
     if (m) nums.push(`${k} ${m[1]}`);
   }
