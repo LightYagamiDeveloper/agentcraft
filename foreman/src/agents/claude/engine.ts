@@ -33,6 +33,7 @@ export class ClaudeEngine implements Engine {
     if (!this.cfg.useClaudeLogin && !api.ok) return { ok: false, message: NO_API_AUTH_MESSAGE };
     async function* never(): AsyncGenerator<never> {
       await new Promise(() => undefined);
+      yield* [];
     }
     const q = this.queryFn({ prompt: never(), options: { settingSources: [], persistSession: false, permissionMode: 'default', env: withAuthMode({ ...process.env }, this.cfg.useClaudeLogin) } });
     try {

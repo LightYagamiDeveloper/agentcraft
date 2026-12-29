@@ -349,7 +349,7 @@ export class TeamBackend implements Backend {
         this.enqueue({ kind: inf.kind, agentId, sessionKey: inf.sessionKey, prompt: RESUME_PROMPT, resumed: true, ...(inf.taskId ? { taskId: inf.taskId } : {}), ...(inf.goalId ? { goalId: inf.goalId } : {}) });
       } else {
         // the turn died before it had a session: the reconciliation below starts it again
-        delete st.inflight[agentId];
+        st.inflight = Object.fromEntries(Object.entries(st.inflight).filter(([id]) => id !== agentId));
       }
     }
     this.reconcile();
@@ -1205,7 +1205,7 @@ export class TeamBackend implements Backend {
       if (r) this.abortTurn(r, 'stop');
       this.queues.delete(agentId);
       this.pausedJobs.delete(agentId);
-      delete this.st.inflight[agentId];
+      this.st.inflight = Object.fromEntries(Object.entries(this.st.inflight).filter(([id]) => id !== agentId));
       this.withdrawDecisions(agentId, `${name} was stopped`);
       if (agentId !== LEAD) {
         for (const t of this.fm.tasks.list().filter((x) => x.assignee === agentId && x.status === 'doing')) {
