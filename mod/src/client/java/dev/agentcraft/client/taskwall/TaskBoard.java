@@ -782,7 +782,7 @@ final class TaskBoard {
 					if (best == null || sc * weight > best.score() + 0.01f) {
 						best = new Plan(perRow, cardW, maxL, fr, br, rows, rows, sc * weight);
 					}
-					break; // more brief rows score higher than more compact ones: the first fit is the best for this fr
+					br = rows - fr; // more brief rows score higher than more compact ones: first fit is best for this fr
 				}
 			}
 			if (best != null && best.fullRows() == rows) {

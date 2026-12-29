@@ -327,31 +327,34 @@ public final class AgentManager {
 		double fan = (index - (count - 1) / 2.0) * spread;
 		double[] radii = {USER_DISTANCE, USER_DISTANCE + 0.5, USER_DISTANCE - 0.6};
 		double[] offs = {0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, Math.PI};
+		Anchor found = null;
 		for (double r : radii) {
 			for (double o : offs) {
-				double ang = base + fan + o;
-				double x = player.x + Math.cos(ang) * r;
-				double z = player.z + Math.sin(ang) * r;
-				int bx = (int) Math.floor(x);
-				int bz = (int) Math.floor(z);
-				int by = (int) Math.floor(player.y + 0.01);
-				for (int dy : new int[] {0, 1, -1}) {
-					double f = pf.floor(bx, by + dy, bz);
-					if (Double.isNaN(f)) {
-						continue;
+				if (found == null) {
+					double ang = base + fan + o;
+					double x = player.x + Math.cos(ang) * r;
+					double z = player.z + Math.sin(ang) * r;
+					int bx = (int) Math.floor(x);
+					int bz = (int) Math.floor(z);
+					int by = (int) Math.floor(player.y + 0.01);
+					for (int dy : new int[] {0, 1, -1}) {
+						if (found == null) {
+							double f = pf.floor(bx, by + dy, bz);
+							if (!Double.isNaN(f)) {
+								Vec3 at = new Vec3(x, f, z);
+								if (pf.clear(at, at) && !taken(agentId, at)) {
+									float yaw = (float) Math.toDegrees(Math.atan2(-(player.x - x), player.z - z));
+									Anchor spot = new Anchor(AnchorNames.USER + "@player", x, f, z, yaw, 0);
+									userSpots.put(agentId, new UserSpot(spot, player));
+									found = spot;
+								}
+							}
+						}
 					}
-					Vec3 at = new Vec3(x, f, z);
-					if (!pf.clear(at, at) || taken(agentId, at)) {
-						continue;
-					}
-					float yaw = (float) Math.toDegrees(Math.atan2(-(player.x - x), player.z - z));
-					Anchor spot = new Anchor(AnchorNames.USER + "@player", x, f, z, yaw, 0);
-					userSpots.put(agentId, new UserSpot(spot, player));
-					return spot;
 				}
 			}
 		}
-		return null;
+		return found;
 	}
 
 	private boolean taken(String agentId, Vec3 at) {

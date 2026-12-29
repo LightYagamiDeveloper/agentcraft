@@ -42,7 +42,7 @@ export class SimBackend implements Backend {
     return BEATS.length;
   }
 
-  async start(): Promise<void> {
+  start(): Promise<void> {
     const st = this.state;
     // the same banner as before the restart: "- goal done" once the scenario has finished
     const done = st.goalId && st.finished ? ' - goal done' : '';
@@ -51,12 +51,13 @@ export class SimBackend implements Backend {
       if (this.cfg.showcase && st.checkpoint === this.cfg.showcaseAt) {
         this.fm.setStatus({ showcase: true, message: 'Showcase (static)' });
         this.fm.log.info('sim: holding showcase state');
-        return;
+        return Promise.resolve();
       }
       this.fm.log.info(`sim: resuming scenario at beat ${st.beat + 1}/${BEATS.length} (${BEATS[st.beat]?.name ?? 'end'})`);
       this.fm.bus.feed('system', `Foreman restarted - the team picks up where it left off (${BEATS[st.beat]?.name ?? 'end'}).`);
       this.launch();
     }
+    return Promise.resolve();
   }
 
   /** Called by main when --autostart/--showcase and no scenario has run yet. */
