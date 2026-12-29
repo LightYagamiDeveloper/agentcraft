@@ -267,28 +267,28 @@ public final class TaskWallFeature {
 	}
 
 	private static JsonObject aimJson(Minecraft mc, String taskId, @Nullable String onBoard) {
+		JsonObject result = null;
 		for (TaskBoard b : BOARDS.values()) {
-			if (onBoard != null && !onBoard.equals(b.origin.getX() + " " + b.origin.getY() + " " + b.origin.getZ())) {
-				continue;
+			boolean boardMatch = onBoard == null || onBoard.equals(b.origin.getX() + " " + b.origin.getY() + " " + b.origin.getZ());
+			TaskBoard.Card c = boardMatch ? b.cards.get(taskId) : null;
+			if (result == null && c != null && mc.level != null) {
+				BlockState st = mc.level.getBlockState(b.origin);
+				if (st.getBlock() instanceof PanelBlock) {
+					Direction facing = st.getValue(PanelBlock.FACING);
+					Vec3 w = toWorld(b.origin, facing, b.panelH, b.ppb, c.x + c.w / 2f, c.y + c.h / 2f);
+					Vec3 eye = w.add(facing.getStepX() * 2.5, 0.0, facing.getStepZ() * 2.5);
+					float[] back = toBoard(b.origin, facing, b.panelH, b.ppb, w);
+					JsonObject o = new JsonObject();
+					o.add("point", vec(w));
+					o.add("eye", vec(eye));
+					o.addProperty("visible", c.visible);
+					o.addProperty("roundTripPx", Math.hypot(back[0] - (c.x + c.w / 2f), back[1] - (c.y + c.h / 2f)));
+					result = o;
+				}
 			}
-			TaskBoard.Card c = b.cards.get(taskId);
-			if (c == null || mc.level == null) {
-				continue;
-			}
-			BlockState st = mc.level.getBlockState(b.origin);
-			if (!(st.getBlock() instanceof PanelBlock)) {
-				continue;
-			}
-			Direction facing = st.getValue(PanelBlock.FACING);
-			Vec3 w = toWorld(b.origin, facing, b.panelH, b.ppb, c.x + c.w / 2f, c.y + c.h / 2f);
-			Vec3 eye = w.add(facing.getStepX() * 2.5, 0.0, facing.getStepZ() * 2.5);
-			float[] back = toBoard(b.origin, facing, b.panelH, b.ppb, w);
-			JsonObject o = new JsonObject();
-			o.add("point", vec(w));
-			o.add("eye", vec(eye));
-			o.addProperty("visible", c.visible);
-			o.addProperty("roundTripPx", Math.hypot(back[0] - (c.x + c.w / 2f), back[1] - (c.y + c.h / 2f)));
-			return o;
+		}
+		if (result != null) {
+			return result;
 		}
 		throw new DevBridge.DevException("no card " + taskId + " on any laid-out board");
 	}

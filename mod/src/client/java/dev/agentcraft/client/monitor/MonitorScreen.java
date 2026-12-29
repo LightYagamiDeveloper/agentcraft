@@ -343,7 +343,6 @@ final class MonitorScreen {
 						added += rs.get(k).height();
 					}
 				}
-				i++;
 			}
 		}
 		rows = out;
