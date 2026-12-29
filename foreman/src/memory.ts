@@ -93,7 +93,7 @@ export class Memory {
         const e: MemoryEntry = {
           id: `${scope}/${slug}`,
           scope,
-          title: p.title || heading || slug,
+          title: (p.title ? p.title : heading) || slug,
           body: p.body,
           // eslint-disable-next-line security/detect-non-literal-fs-filename -- dynamic path is intentional and constrained by caller/workspace boundary
           updated: p.updated ?? Math.floor(fsx.statSync(full).mtimeMs), // nosemgrep -- dynamic path is intentional and constrained by caller/workspace boundary

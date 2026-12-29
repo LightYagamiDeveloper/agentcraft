@@ -100,7 +100,8 @@ export class DecisionQueue {
     if (!d) throw new DecisionError(`no decision ${id}`);
     if (d.status !== 'open') throw new DecisionError(`decision ${id} is already ${d.status}`);
     const opt = this.resolveOption(d, option);
-    const freeText = text?.trim() || undefined;
+    const trimmed = text?.trim();
+    const freeText = trimmed ? trimmed : undefined;
     if (d.kind === 'question') {
       if (!opt && !freeText) throw new DecisionError('answer needs an option or text');
     } else if (!opt) {
