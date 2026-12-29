@@ -384,7 +384,7 @@ export class SimDirector {
           // a refused merge re-opens the decision: try again a few times
           if (this.fm.decisions.get(d.id)?.status === 'open' && n < 3) setTimeout(() => { attempt(n + 1); }, 500 / this.cfg.speed).unref?.();
         })
-        .catch((e) => { this.fm.log.warn(`sim auto-answer ${d.id}: ${(e as Error).message}`); });
+        .catch((e: unknown) => { this.fm.log.warn(`sim auto-answer ${d.id}: ${(e as Error).message}`); });
     };
     setTimeout(() => { attempt(1); }, delay).unref?.();
   }

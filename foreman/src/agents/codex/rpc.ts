@@ -153,7 +153,10 @@ export class AppServer {
       }
       handler(method, m.params)
         .then((result) => { this.write({ id, result }); })
-        .catch((e: Error) => { this.write({ id, error: { code: -32000, message: e.message } }); });
+        .catch((e: unknown) => {
+          const message = e instanceof Error ? e.message : String(e);
+          this.write({ id, error: { code: -32000, message } });
+        });
       return;
     }
     if (m.method !== undefined) for (const h of this.notificationHandlers) h(m.method, m.params);

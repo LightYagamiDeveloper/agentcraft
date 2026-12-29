@@ -299,8 +299,8 @@ export class RepoManager {
   startPolling(intervalMs = 10_000): void {
     this.stopPolling();
     this.pollTimer = setInterval(() => {
-      for (const r of this.repos) this.pollStatus(r.id).catch((e) => { this.ctx.log.debug(`poll ${r.id}: ${(e as Error).message}`); });
-      this.sweepPendingRemovals().catch((e) => { this.ctx.log.debug(`sweep: ${(e as Error).message}`); });
+      for (const r of this.repos) this.pollStatus(r.id).catch((e: unknown) => { this.ctx.log.debug(`poll ${r.id}: ${(e as Error).message}`); });
+      this.sweepPendingRemovals().catch((e: unknown) => { this.ctx.log.debug(`sweep: ${(e as Error).message}`); });
     }, intervalMs);
     this.pollTimer.unref?.();
   }
@@ -317,7 +317,7 @@ export class RepoManager {
     if (this.refreshTimers.has(repoId)) return;
     const t = setTimeout(() => {
       this.refreshTimers.delete(repoId);
-      this.refresh(repoId).catch((e) => { this.ctx.log.warn(`refresh ${repoId}: ${(e as Error).message}`); });
+      this.refresh(repoId).catch((e: unknown) => { this.ctx.log.warn(`refresh ${repoId}: ${(e as Error).message}`); });
     }, delayMs);
     t.unref?.();
     this.refreshTimers.set(repoId, t);
@@ -662,9 +662,10 @@ export class RepoManager {
     const w = this.requireWorktree(repoId, worktreeId);
     if (w.status !== 'active') return;
     let tampered = false;
-    await this.commitAll(r.id, w.id, message ?? `agentcraft: ${w.taskId ?? w.id} (abandoned)`).catch((e: Error) => {
-      tampered = e instanceof RepoError && e.message.startsWith(TAMPERED);
-      this.ctx.log.warn(`abandon ${w.id}: could not commit its work: ${e.message}`);
+    await this.commitAll(r.id, w.id, message ?? `agentcraft: ${w.taskId ?? w.id} (abandoned)`).catch((e: unknown) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      tampered = e instanceof RepoError && msg.startsWith(TAMPERED);
+      this.ctx.log.warn(`abandon ${w.id}: could not commit its work: ${msg}`);
       return false;
     });
     w.status = 'abandoned';

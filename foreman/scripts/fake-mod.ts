@@ -450,7 +450,7 @@ connect();
 
 let queue: Promise<void> = Promise.resolve();
 const enqueueCmd = (l: string) => {
-  queue = queue.then(() => command(l)).catch((e) => { out(paint('red', String(e))); });
+  queue = queue.then(() => command(l)).catch((e: unknown) => { out(paint('red', String(e))); });
 };
 
 if (typeof flags.script === 'string') {

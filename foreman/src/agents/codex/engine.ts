@@ -217,7 +217,7 @@ export class CodexEngine implements Engine {
       };
       let started: any;
       if (spec.resume) {
-        started = await server.request<any>('thread/resume', { threadId: spec.resume, ...thread }, 60_000).catch((e) => {
+        started = await server.request<any>('thread/resume', { threadId: spec.resume, ...thread }, 60_000).catch((e: unknown) => {
           this.fm.log.warn(`${agentId}: could not resume Codex thread ${spec.resume} (${errorText(e)}); starting a new one`);
           return undefined;
         });

@@ -120,11 +120,11 @@ export async function main(argv: string[]): Promise<void> {
   if (backend instanceof SimBackend && (cfg.autostart || cfg.goal)) {
     await backend.autostart(cfg.goal ?? DEFAULT_SIM_GOAL);
   } else if (cfg.goal) {
-    await foreman.submitGoal(cfg.goal).catch((e) => { log.error(`goal: ${(e as Error).message}`); });
+    await foreman.submitGoal(cfg.goal).catch((e: unknown) => { log.error(`goal: ${(e as Error).message}`); });
   }
 }
 
-main(process.argv.slice(2)).catch((e) => {
+main(process.argv.slice(2)).catch((e: unknown) => {
   console.error(e instanceof Error ? e.message : e);
   process.exit(1);
 });
