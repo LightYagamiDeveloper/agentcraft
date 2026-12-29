@@ -121,10 +121,8 @@ class Assets:
         nt.links.new(transp.outputs["BSDF"], mix.inputs[1])
         nt.links.new(out_sock, mix.inputs[2])
         nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
-        try:
+        if hasattr(mat, "blend_method"):
             mat.blend_method = "CLIP"
-        except Exception:
-            pass
         self.materials[key] = mat
         return mat
 

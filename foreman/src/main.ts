@@ -106,8 +106,15 @@ export async function main(argv: string[]): Promise<void> {
       if (d.trim() === 'q') void shutdown('quit');
     });
   }
-  process.on('uncaughtException', (e) => { log.error(`uncaught: ${e.stack ?? e}`); });
-  process.on('unhandledRejection', (e) => { log.error(`unhandled rejection: ${(e as Error)?.stack ?? e}`); });
+  process.on('uncaughtException', (e: unknown) => {
+    const msg = e instanceof Error ? (e.stack ?? e.message) : String(e);
+    log.error(`uncaught: ${msg}`);
+    process.exit(1);
+  });
+  process.on('unhandledRejection', (e: unknown) => {
+    const msg = e instanceof Error ? (e.stack ?? e.message) : String(e);
+    log.error(`unhandled rejection: ${msg}`);
+  });
 
   await foreman.start(backend);
   if (backend instanceof SimBackend && (cfg.autostart || cfg.goal)) {

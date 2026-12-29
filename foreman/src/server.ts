@@ -113,11 +113,18 @@ export class ForemanServer {
         this.send(client, { type: 'error', message: 'binary frames are not supported' });
         return;
       }
-      const parsed = parseClientMessage(data.toString());
+      const text = typeof data === 'string'
+        ? data
+        : Buffer.isBuffer(data)
+          ? data.toString('utf8')
+          : Array.isArray(data)
+            ? Buffer.concat(data).toString('utf8')
+            : Buffer.from(data).toString('utf8');
+      const parsed = parseClientMessage(text);
       if (!parsed.ok) {
         let re: string | undefined;
         try {
-          const raw = JSON.parse(data.toString()) as { id?: unknown };
+          const raw = JSON.parse(text) as { id?: unknown };
           if (typeof raw.id === 'string') re = raw.id;
         } catch {
           /* ignore */

@@ -30,7 +30,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import OUT, PALETTE, ROOT  # noqa: E402
+from common import OUT, PALETTE  # noqa: E402
 
 VANILLA_PARENTS = {"minecraft:block/block", "minecraft:block/cube", "minecraft:block/cube_all",
                    "minecraft:block/cube_column", "minecraft:block/cube_bottom_top", "minecraft:block/orientable"}

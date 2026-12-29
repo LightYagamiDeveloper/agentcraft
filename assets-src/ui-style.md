@@ -35,7 +35,7 @@ rule in `#4A423B` underneath.
 (computed, not eyeballed):
 
 | kind | colour | background | contrast | use |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `text` | `#EDE5D7` | on glass | 11.5:1 | assistant prose, plans, replies (paper-coloured) |
 | `muted` | `#A39B8E` | on glass | 5.2:1 | activity, unchanged diff context, '+3 more' |
 | `tool` | `#E6C659` | on glass | 8.6:1 | tool-call line: 12px kit icon + tool name (`Read`, `Edit`, `$`...) |
@@ -52,7 +52,7 @@ rule in `#4A423B` underneath.
 Paper monitor tokens (`monitor.*`, the first take; still shipped, e.g. for paper-screen variants):
 
 | kind | colour | background | contrast | use |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `text` | `#1F1E1D` | on screen | 12.5:1 | assistant prose, plans, replies |
 | `muted` | `#655E55` | on screen | 4.8:1 | timestamps, activity, unchanged diff context |
 | `tool` | `#624E16` | on screen | 6.0:1 | tool-call line: 12px kit icon + tool name (`Read`, `Edit`, `Bash`...) |
@@ -96,7 +96,7 @@ room's light with a block-light floor of 10 (12 made the wall look backlit at ni
 ## 2. Paper GUI text
 
 | token | colour | contrast on cream / on inset |
-|---|---|---|
+| --- | --- | --- |
 | `text` | `#1F1E1D` | 14.5:1 / 12.8:1 |
 | `muted` | `#655E55` | 5.6:1 / 4.9:1 |
 | `path` | `#6C5415` | 6.3:1 / 5.5:1 |
@@ -116,7 +116,7 @@ Status is **only** shown by status colours (dot, lamp, card stripe, particles); 
 colours (name tint, scarf, desk accent). The two palettes are disjoint by construction (see `cast.json` checks).
 
 | status | colour |
-|---|---|
+| --- | --- |
 | idle | `#9C9488` |
 | thinking | `#C9A227` |
 | working | `#2FA3A0` |
@@ -129,7 +129,7 @@ over **every** surface the name is drawn on stays >= 4.5:1. Dark surfaces: namep
 Measured minimum over all agents: 4.54:1 on dark, 4.51:1 on light.
 
 | agent | identity | name on dark | name on paper |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | marlow | `#3D4580` | `#A2A6C2` | `#3D4580` |
 | juniper | `#8E66BF` | `#B69CD5` | `#705393` |
 | kit | `#3C74B3` | `#88AAD1` | `#366294` |

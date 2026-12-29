@@ -33,4 +33,9 @@ export function consoleLogger(prefix = 'foreman', opts: { debug?: boolean; quiet
   };
 }
 
-export const silentLogger: Logger = { info() {}, warn() {}, error() {}, debug() {} };
+export const silentLogger: Logger = {
+  info(msg: string) { void msg; },
+  warn(msg: string) { void msg; },
+  error(msg: string) { void msg; },
+  debug(msg: string) { void msg; },
+};

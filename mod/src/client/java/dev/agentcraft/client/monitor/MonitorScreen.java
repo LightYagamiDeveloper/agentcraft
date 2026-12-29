@@ -326,7 +326,6 @@ final class MonitorScreen {
 			}
 		} else if (s != null && mode == Mode.FEED) {
 			Iterator<FeedItem> it = s.feed().reversed().iterator();
-			int i = 0;
 			while (it.hasNext() && h < need) {
 				FeedItem f = it.next();
 				long key = f.ts() * 31 + f.text().hashCode();
@@ -420,9 +419,12 @@ final class MonitorScreen {
 		bg.add(x0, y0, x1, y1, z0, st.bgTop(), st.bgBottom(), light);
 		boolean band = mode != Mode.CONNECTING || name != null;
 		float bandBottom = band ? headerBottom + 2 : y0;
-		for (float y = 0; y < panelH * ppb; y += 2 * texel) {
+		float limit = panelH * ppb;
+		float step = 2.0f * texel;
+		for (int i = 0; i * step < limit; i++) {
+			float y = i * step;
 			float sy0 = Math.max(y + texel, y0);
-			float sy1 = Math.min(y + 2 * texel, y1);
+			float sy1 = Math.min(y + step, y1);
 			if (sy1 <= sy0) {
 				continue;
 			}

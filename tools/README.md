@@ -41,7 +41,7 @@ The mod also runs in a normal Fabric instance for Minecraft 26.3 with Fabric Loa
 
 Windows PowerShell 5.1+ and Node 22. `launch.ps1` installs the npm dependencies it needs on the
 first run (`npm ci` in `foreman/` and `tools/`); the Gradle wrapper downloads Gradle, Minecraft
-and Fabric by itself. Java 25 must be installed (Temurin 25: https://adoptium.net).
+and Fabric by itself. Java 25 must be installed (Temurin 25: <https://adoptium.net>).
 
 ## Daily use
 
@@ -57,6 +57,7 @@ tools\stop.ps1 -Game                          # just the game: agents keep worki
 From `cmd.exe` or Explorer: `tools\launch.cmd` / `tools\stop.cmd` (same arguments).
 
 `launch.ps1`:
+
 1. Reuses a running Foreman for `<home>/<profile>` (its `foreman.json` pid alive + port answering),
    otherwise starts one in the background (hidden console; log `artifacts\logs\foreman-<profile>.log`).
 2. Builds if needed and starts Minecraft (`gradlew runClient`, `GRADLE_USER_HOME` =

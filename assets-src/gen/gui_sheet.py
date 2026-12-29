@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import ART, OUT, PALETTE, PROJECT, ROOT, hex2rgba, save_png, scale_nearest  # noqa: E402
+from common import ART, OUT, PROJECT, ROOT, hex2rgba, save_png, scale_nearest  # noqa: E402
 
 H = hex2rgba
 KIT = OUT / "textures" / "gui" / "sprites" / "kit"

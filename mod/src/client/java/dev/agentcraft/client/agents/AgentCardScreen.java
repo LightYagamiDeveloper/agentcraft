@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -63,7 +64,7 @@ public final class AgentCardScreen extends Screen {
 	private static final int MAX_OPTIONS = 4;
 	/** Two presses within this time answer a decision row. */
 	private static final long ARM_MS = 4000;
-	private static @Nullable String lastAgent;
+	private static final AtomicReference<String> LAST_AGENT = new AtomicReference<>();
 	private static final Map<String, Boolean> PORTRAITS = new HashMap<>();
 
 	private enum Mode {
@@ -122,7 +123,7 @@ public final class AgentCardScreen extends Screen {
 	public AgentCardScreen(String agentId) {
 		super(Component.literal("Agent"));
 		this.agentId = agentId;
-		lastAgent = agentId;
+		LAST_AGENT.set(agentId);
 	}
 
 	public String agentId() {
@@ -137,6 +138,7 @@ public final class AgentCardScreen extends Screen {
 	/** The agent the card opens for when QA asks without an id: last clicked, else whoever needs you, else the first. */
 	public static @Nullable String defaultAgent() {
 		ForemanState st = Foreman.state();
+		String lastAgent = LAST_AGENT.get();
 		if (lastAgent != null && st != null && st.agent(lastAgent) != null) {
 			return lastAgent;
 		}

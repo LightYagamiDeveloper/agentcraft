@@ -290,7 +290,6 @@ public class StatusLampRenderer extends StationRenderer<StatusLampBlockEntity, S
 	 */
 	private static void frame(State s, PoseStack poseStack, SubmitNodeCollector collector) {
 		float wave = 0.5f + 0.5f * (float) Math.sin(s.timeSeconds * Math.PI * 2 * 0.8);
-		int core = ((int) (120 + 110 * wave) << 24) | (UiStyle.CLAY & 0xFFFFFF);
 		int halo = ((int) (40 + 50 * wave) << 24) | (UiStyle.CLAY & 0xFFFFFF);
 		int clear = UiStyle.CLAY & 0xFFFFFF;
 		float half = s.frameHalf * 16f;

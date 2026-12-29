@@ -4,7 +4,7 @@
 
 **A team of Claude agents doing real work on your code, inside a Minecraft studio you can walk around in.**
 
-*Powered by Claude*
+Powered by Claude
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-c9a227)](LICENSE)
 [![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-8fa98b)](https://www.minecraft.net)

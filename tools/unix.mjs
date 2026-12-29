@@ -138,7 +138,7 @@ function start(command, args, cwd, log, env = {}) {
     cwd, env: { ...process.env, ...env }, detached: true,
     stdio: ['ignore', output, output],
   });
-  child.on('error', () => {});
+  child.on('error', (err) => { void err; });
   fsx.closeSync(output);
   child.unref();
   if (!child.pid) throw new Error(`could not start ${command}`);

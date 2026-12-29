@@ -924,11 +924,11 @@ const BENIGN_PAGER = /^(|cat|less|more|less -[A-Za-z]+|true|false)$/;
 const VAR_SETTERS = new Set(['export', 'declare', 'typeset', 'local', 'readonly', 'read', 'mapfile', 'readarray', 'printf', 'let']);
 
 const RISKY_CODE =
-  /child_process|\bspawn(Sync)?\b|\bexec(Sync|File|FileSync)?\s*\(|\bfork\s*\(|process\.(env|kill|chdir|binding)|\bfetch\s*\(|https?:\/\/|\brequire\s*\(\s*['"](node:)?(net|http|https|http2|dgram|tls|dns|worker_threads|cluster|vm|inspector)['"]|\bimport\s*\(|\b(unlink|rm|rmdir|rename|copyFile|cp|symlink|link|chmod|chown|truncate|writeFile|appendFile|mkdir|mkdtemp|createWriteStream|utimes|lchown)(Sync)?\s*\(|\bopen(Sync)?\s*\([^)]*['"][wax]|os\.homedir|\bsubprocess\b|\bos\.(system|popen|remove|unlink|rmdir|removedirs|rename|renames|replace|makedirs|mkdir|chdir|chmod|chown|exec\w*|spawn\w*|kill|startfile)|shutil\.|\bsocket\b|urllib|\brequests\b|\bhttp\.client|\bopen\s*\([^)]*['"][wax+]|Path\([^)]*\)\.(write|unlink|rmdir|rename|mkdir|touch)|Deno\.(run|Command|remove|writeTextFile|writeFile|mkdir|rename)|Bun\.(spawn|write|\$)|\beval\s*\(|\bFunction\s*\(|\bsystem\s*\(|\bIO\.popen|\bKernel\.|\bFile\.(write|delete|open)|\bunlink\b|\u0001/;
+  /child_process|\bspawn(Sync)?\b|\bexec(Sync|File|FileSync)?\s*\(|\bfork\s*\(|process\.(env|kill|chdir|binding)|\bfetch\s*\(|https?:\/\/|\brequire\s*\(\s*['"](node:)?(net|http|https|http2|dgram|tls|dns|worker_threads|cluster|vm|inspector)['"]|\bimport\s*\(|\b(unlink|rm|rmdir|rename|copyFile|cp|symlink|link|chmod|chown|truncate|writeFile|appendFile|mkdir|mkdtemp|createWriteStream|utimes|lchown)(Sync)?\s*\(|\bopen(Sync)?\s*\([^)]*['"][wax]|os\.homedir|\bsubprocess\b|\bos\.(system|popen|remove|unlink|rmdir|removedirs|rename|renames|replace|makedirs|mkdir|chdir|chmod|chown|exec\w*|spawn\w*|kill|startfile)|shutil\.|\bsocket\b|urllib|\brequests\b|\bhttp\.client|\bopen\s*\([^)]*['"][wax+]|Path\([^)]*\)\.(write|unlink|rmdir|rename|mkdir|touch)|Deno\.(run|Command|remove|writeTextFile|writeFile|mkdir|rename)|Bun\.(spawn|write|\$)|\beval\s*\(|\bFunction\s*\(|\bsystem\s*\(|\bIO\.popen|\bKernel\.|\bFile\.(write|delete|open)|\bunlink\b/;
 
 function inlineCodeVerdict(cmd: string, code: string, sc: SegCtx): J {
   if (scanForPush(code)) return refuse(PUSH_DENY);
-  if (RISKY_CODE.test(code)) return exact(sc.env, `${cmd} runs inline code that can write files, start processes or use the network`);
+  if (RISKY_CODE.test(code) || code.includes(MARK)) return exact(sc.env, `${cmd} runs inline code that can write files, start processes or use the network`);
   const paths = embeddedPaths(code).filter((p) => {
     const r = resolveToken(p, sc.vcwd, sc.env.ctx, sc.vals);
     return r.kind !== 'path' || !inArea(sc.env.ctx, r.abs, 'r');

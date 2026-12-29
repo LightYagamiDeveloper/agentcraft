@@ -7,7 +7,7 @@ client entrypoint `dev.agentcraft.client.AgentCraftClient`. Loom's split source 
 ## Versions, and why
 
 | Thing | Version |
-|---|---|
+| --- | --- |
 | Minecraft | **26.3** (stable, released 2026-09-15) |
 | Fabric Loader | 0.19.5 |
 | Fabric API | 0.161.0+26.3 |
@@ -17,6 +17,7 @@ client entrypoint `dev.agentcraft.client.AgentCraftClient`. Loom's split source 
 | DevBridge WebSocket | org.java-websocket:Java-WebSocket 1.6.0 (nested with jar-in-jar; slf4j comes from Minecraft) |
 
 The spec said 1.21.x. **26.3 was chosen instead** for these reasons:
+
 - It is the newest stable release, with an actively maintained Fabric API, and it is the default branch
   of the official `FabricMC/fabric-example-mod` template.
 - From 26.1 on, Minecraft is **unobfuscated**. There is no mapping layer and no remapping (so builds
@@ -26,6 +27,7 @@ The spec said 1.21.x. **26.3 was chosen instead** for these reasons:
 
 The cost is that many APIs changed after 1.21. Do **not** code from 1.21-era memory. Check the
 26.3 sources. Changes that matter to this project:
+
 - **Windowing and input use SDL3, not GLFW** (`com.mojang.blaze3d.platform.Window`, `SDLHints`).
   Key codes are SDL scancodes (`InputConstants.KEY_ESCAPE == 41`).
 - Rendering is split into extract and render passes (`GameRenderer.extract/render`, `*RenderState`).
@@ -49,9 +51,11 @@ GRADLE_USER_HOME=C:/Projects/agentcraft/.gradle-home ./gradlew build        # ja
 GRADLE_USER_HOME=C:/Projects/agentcraft/.gradle-home ./gradlew runClient    # dev client
 GRADLE_USER_HOME=C:/Projects/agentcraft/.gradle-home ./gradlew --stop       # stop OUR daemons only
 ```
+
 (PowerShell: `$env:GRADLE_USER_HOME='C:\Projects\agentcraft\.gradle-home'; .\gradlew.bat runClient`.)
 
 `runClient` starts with **no clicks**:
+
 1. `prepareRunDir` copies `run-template/options.txt` to `mod/run/options.txt`, but only if that file
    does not exist yet. The template sets: master and music volume 0, `pauseOnLostFocus:false`,
    `guiScale:3` (1080p), render distance 16, chunk fade-in off (so screenshots are never half-faded),
@@ -76,7 +80,7 @@ Delete `mod/run/saves/AgentCraft HQ` to start over with a fresh world.
 ### Environment switches (env var, or `-Dagentcraft.xxx=` system property)
 
 | Var | Default | Effect |
-|---|---|---|
+| --- | --- | --- |
 | `AGENTCRAFT_DEV_PORT` | 7879 | DevBridge port (always bound to 127.0.0.1) |
 | `AGENTCRAFT_DEV` | dev run: 1, jar: 0 | `0` disables the DevBridge, `1` enables it |
 | `AGENTCRAFT_MUTE` | dev run: 1, jar: 0 | `1` forces master and music volume to 0 at startup. **Set `0` for real use** (for example in launch.ps1) to keep your own volume |
@@ -137,7 +141,7 @@ treated the same, other binary frames get an `ok:false` reply).
 - Connections that send an `Origin` header (browsers) are refused with HTTP 404.
 
 | Command | Fields | Result / notes |
-|---|---|---|
+| --- | --- | --- |
 | `dev.ping` | (none) | `{pong, frame, msSinceLastFrame, stalled, quitting}`. Answered on the socket thread, so it answers while the game loads **and while it is hung**. `stalled:true` = the render thread has not finished a frame for 5 s (QA: relaunch) |
 | `dev.help` | (none) | All commands with help text, plus registered screens |
 | `dev.state` | (none) | `inWorld`, **`ready`** (in a world with no loading screen or overlay: safe to shoot), `paused` (a pausing screen is open, so the integrated server is stopped), `screen{class,title}` or null, `fps`, `frame`, `window{width,height,framebufferWidth/Height,renderWidth/Height,guiScale,focused,osForeground,iconified}`, `hudHidden`, `fov` (what the last frame was rendered with), `fovOption` (the player's setting), `fovPin` (dev camera pin, null = none), `cameraType`, `audio{master,music}`, `player{name,x,y,z,eyeY,yaw,pitch,flying,gameMode}`, `camera{x,y,z,yaw,pitch,fov}`, `world{name,dimension,time,raining,thundering}`, `chunks{renderedAll,lightQueue,loadedAll,renderDistance}` (player/camera/world/chunks are null outside a world), `foreman{link, connected, url, attempt, lastError, phaseForMs, everSynced, snapshots, messages, lastMessageAgoMs, stale, backend, auth, message, version, counts{agents, activeAgents, tasks, openTasks, decisions, openDecisions, repos, memory, goals, feed}, goal?, oldestOpenDecision}`, `agents{count, moving, pathFailures, plates, plateOverlaps, plateLayoutUs}` (plates = nameplates laid out last frame, plateOverlaps = pairs of drawn plates overlapping on screen last frame, 0 when settled; plateLayoutUs = mean cost of the declutter pass) |
@@ -295,7 +299,7 @@ Two options were prototyped in the Phase 2 test room on the same six anchor-to-a
   every 10 ticks like vanilla move-to goals), synced to the client by vanilla entity tracking.
 
 | route | A arrive (ticks) | A final error | A speed CV | B result | B final error | B speed CV | B stalled ticks |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | desk_marlow -> library | 42 | 0 | 0.038 | stopped short | 1.183 | 0.302 | 369 |
 | desk_kit -> testbench | 108 | 0 | 0.061 | stopped short | 1.227 | 0.212 | 369 |
 | lounge -> mergestation | 122 | 0 | 0.021 | stopped short | 1.566 | 0.192 | 369 |
@@ -484,7 +488,7 @@ The module versions are listed under `.gradle-home/caches/modules-2/files-2.1/ne
 ## Timings (this machine, RTX 4090)
 
 | Step | Time |
-|---|---|
+| --- | --- |
 | Cold `gradlew build`: fresh copy of `mod/` (no `build/`, `.gradle/`), **empty `.gradle-home`** (the real one moved aside, then restored), `--no-daemon`; downloads Gradle 9.7.1, Loom, MC and Fabric API, about 580 MB (`artifacts/logs/fix-coldbuild.log`) | 61 s |
 | `genSources` (first time) | 72 s |
 | Incremental `gradlew build` (warm daemon) | 2-4 s |

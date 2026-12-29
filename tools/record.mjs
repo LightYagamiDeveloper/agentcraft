@@ -63,16 +63,19 @@ async function call(dev, type, payload = {}, timeoutMs) {
 
 async function waitForeman(dev, f) {
   const deadline = Date.now() + (f.timeoutMs ?? 60_000);
-  while (true) {
-    const fm = await call(dev, 'dev.foreman'); // link + model summary at the top level of the reply
-    const ok = fm.connected && fm.snapshots > 0 && !fm.held && (!f.minAgents || fm.counts?.agents >= f.minAgents)
-      && (!f.requireShowcase || /showcase/i.test(fm.message ?? ''));
-    if (ok) return fm;
+  let fm = await call(dev, 'dev.foreman'); // link + model summary at the top level of the reply
+  let ok = fm.connected && fm.snapshots > 0 && !fm.held && (!f.minAgents || fm.counts?.agents >= f.minAgents)
+    && (!f.requireShowcase || /showcase/i.test(fm.message ?? ''));
+  while (!ok) {
     if (Date.now() > deadline) {
       throw new Error(`Foreman not ready: ${JSON.stringify({ connected: fm.connected, held: fm.held, agents: fm.counts?.agents, message: fm.message })}`);
     }
     await sleep(500);
+    fm = await call(dev, 'dev.foreman');
+    ok = fm.connected && fm.snapshots > 0 && !fm.held && (!f.minAgents || fm.counts?.agents >= f.minAgents)
+      && (!f.requireShowcase || /showcase/i.test(fm.message ?? ''));
   }
+  return fm;
 }
 
 async function setupShot(dev, shot) {
@@ -125,7 +128,10 @@ async function playShot(dev, file) {
   log(`${shot.name}: playing ${shot.duration} s`);
   const res = await dev.request('dev.play', req, { timeoutMs: shot.duration * 1000 + 120_000 });
   if (!res.ok) throw new Error(`dev.play: ${res.error}`);
-  const { id, type, ok, ...summary } = res;
+  const summary = { ...res };
+  delete summary.id;
+  delete summary.type;
+  delete summary.ok;
   const p = summary.perf;
   log(`${shot.name}: ${summary.frames} frames at ${summary.resolution}, ${p.fps} fps (median ${p.frameMsMedian} ms, p99 ${p.frameMsP99} ms, max ${p.frameMsMax} ms, ${p.framesOver20ms} frames > 20 ms)`);
   const failed = summary.events.filter((e) => e.ok === false);

@@ -169,14 +169,21 @@ export function runTrustedRepoTestCommand(commandLine: string, opts: TrustedRepo
   if (commandLine.trim() === '' || commandLine.includes('\0')) {
     return Promise.reject(new Error('refusing to run empty or NUL-containing shell command'));
   }
-  const child = spawn(commandLine, {
-    cwd: opts.cwd,
-    env: opts.env ?? process.env,
-    windowsHide: true,
-    stdio: ['pipe', 'pipe', 'pipe'],
-    shell: true,
-    ...(process.platform !== 'win32' ? { detached: true } : {}),
-  });
+  const isWin = process.platform === 'win32';
+  const child = isWin
+    ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', commandLine], {
+        cwd: opts.cwd,
+        env: opts.env ?? process.env,
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      })
+    : spawn('/bin/sh', ['-c', commandLine], {
+        cwd: opts.cwd,
+        env: opts.env ?? process.env,
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+        detached: true,
+      });
   // No stdin input for repo test commands; preserve process-group handling for timeout cleanup.
   return spawnAndCollect(child, { cwd: opts.cwd, env: opts.env, timeoutMs: opts.timeoutMs, maxBuffer: opts.maxBuffer });
 }

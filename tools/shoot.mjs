@@ -77,7 +77,7 @@ try {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- dynamic path is intentional and constrained by caller/workspace boundary
   const anchorsOverride = anchorsFile ? JSON.parse(fsx.readFileSync(anchorsFile, 'utf8')) : undefined; // nosemgrep -- dynamic path is intentional and constrained by caller/workspace boundary
   summary = await runScene({ scene, dev, foreman, prefix, only, anchorsOverride, log, verbose: flag('--verbose') });
-  if (flag('--release') && !summary.hung) await dev.request('dev.release', {}).catch(() => {});
+  if (flag('--release') && !summary.hung) await dev.request('dev.release', {}).catch((err) => { void err; });
 } finally {
   dev.close();
   foreman?.close();

@@ -177,14 +177,10 @@ def skin_material(name, image, overlay=False, shading="pbr"):
         nt.links.new(tr.outputs["BSDF"], mix.inputs[1])
         nt.links.new(surf, mix.inputs[2])
         surf = mix.outputs["Shader"]
-        try:
+        if hasattr(mat, "blend_method"):
             mat.blend_method = "CLIP"
-        except Exception:
-            pass
-        try:
+        if hasattr(mat, "surface_render_method"):
             mat.surface_render_method = "DITHERED"
-        except Exception:
-            pass
         mat.use_backface_culling = False
     else:
         mat.use_backface_culling = True

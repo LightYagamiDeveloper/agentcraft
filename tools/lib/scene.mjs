@@ -135,7 +135,9 @@ function lookup(ctx, expr) {
   for (const part of expr.split('.')) {
     if (BLOCKED_PATH_PARTS.has(part)) return undefined;
     if (cur == null || typeof cur !== 'object' || !Object.prototype.hasOwnProperty.call(cur, part)) return undefined;
-    cur = cur[part];
+    const desc = Object.getOwnPropertyDescriptor(cur, part);
+    if (!desc) return undefined;
+    cur = desc.value;
   }
   return cur;
 }

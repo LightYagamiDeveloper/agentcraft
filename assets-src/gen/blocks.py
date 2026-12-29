@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import OUT, PALETTE, hex2rgba, mix, pc, save_png  # noqa: E402
-from tex import CLEAR, alpha_mask, from_grid, grid, hf, hsh, new, rect, tones  # noqa: E402
+from tex import CLEAR, alpha_mask, from_grid, grid, hsh, new, rect, tones  # noqa: E402
 
 W = tones("walnut")      # 0 lightest .. 5 darkest
 O = tones("oak")         # 0 light .. 4 dark

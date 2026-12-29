@@ -22,7 +22,7 @@ was verified in game in Phase 2 (`artifacts/shots/phase2_*.png`).
 ## Packages
 
 | package | owner (Phase 3) | owns |
-|---|---|---|
+| --- | --- | --- |
 | `client.foreman` | core | WebSocket link, protocol mirror, state model, `Foreman` facade |
 | `client.agents` | agents specialist | agent NPCs: manager, motion, pathfinding, renderer, nameplate, hooks |
 | `client.hud` | hud specialist | connection banner (done), goal boss bar, in-game toasts |
@@ -117,7 +117,7 @@ yaw = the direction the front faces. Yaw: 0 = +Z (south), 90 = -X (west), 180 = 
 Naming contract (`AnchorNames`, required from every HQ builder):
 
 | name | meaning |
-|---|---|
+| --- | --- |
 | `desk_<agentId>`, `monitor_<agentId>` | per cast agent (marlow juniper kit wren rowan tove) |
 | `library`, `terminal`, `testbench`, `mergestation`, `meeting`, `lounge`, `user` | shared station slot 1 (`user` = next to the player / podium) |
 | `<station>_2` .. `_N` | more slots at the same station (lounge needs 6: off-shift agents go there) |
@@ -152,7 +152,7 @@ entrance and spawn at z=22, gabled portico, path south to a lychgate at z=48), t
 cottage garden, all in a meadow hollow ringed by low wooded hills (closed horizon).
 
 | zone | where | stations / anchors |
-|---|---|---|
+| --- | --- | --- |
 | Goal Atrium | octagon, centre (0, 66, 15) | `goal_atrium`; hologram = the `goal:atrium` status lamp's BER (goal text, progress ring, task/agent counts) |
 | Task Wall | atrium west wall, 7 x 4 `task_board` facing east, x=-8, z 12..18, y 67..70, walnut hood | `task_wall` (surface centre) |
 | Decision Podium | atrium east side, podium at (6, 66, 15) facing west; walnut niche behind (x=8): `decisions` lamp (8,69,15), bell, three signal bulbs (8,71,14..16) | `decision_podium`, `podium_user` (player's spot), `user`, `user_2`, `user_3` (waiting agents, facing the player) |
@@ -253,7 +253,7 @@ placeholder (agent name on the screen), which proves the transform.
 
 World state driven by the Foreman (lamp `status`, podium `open`, merge station `active`, monitor
 `lit`): change blocks on the integrated server with `client.world.ServerTasks.run(level -> ...)`
-(singleplayer; only set a state when it differs). Clicks on stations: 
+(singleplayer; only set a state when it differs). Clicks on stations:
 `StationInteractions.onUse(ModBlocks.CONSOLE_TERMINAL, (player, pos, state, be) -> open...)`
 (client side, consumed, sneak-click still places blocks).
 
@@ -311,11 +311,14 @@ rank, rect, ...}`); `settle:true` snaps walkers to their targets and plates to t
 before a shot. `dev.state.agents.plateOverlaps` counts overlapping plates in the last frame (0 when
 settled).
 
-### Agent life (Phase 3, `client.agents`: `AgentLife`, `AgentModel`, `AgentParticles`, `SpeechBubble`, `PlateStack`, `Seats`, `AgentCardScreen`)
+### Agent life (Phase 3, `client.agents`)
+
+`AgentLife`, `AgentModel`, `AgentParticles`, `SpeechBubble`, `PlateStack`, `Seats`, `AgentCardScreen`.
 
 Every `ClientAgentEntity` has an `AgentLife` (`entity.life()`), simulated per client tick
 (deterministic per agent, seeded by its id) and interpolated per frame; nothing allocates per frame
 except the submit nodes themselves.
+
 - **Postures** (`AgentLife.posture()`), picked from state family + station + seat: seated typing
   (hands reach the desk top in front of the seat), seated / standing thinking (hand at the chin),
   reading an open vanilla book (library), standing typing (terminal, desk without a seat), leaning
@@ -377,7 +380,7 @@ except the submit nodes themselves.
   `"decision"` is used when it would show exactly this decision, i.e. it is the oldest open one),
   otherwise it lists the decision's options as rows: press a row (click or 1-4) twice to answer;
   "Request changes" asks for the feedback text. Message opens the screen registered as `"console"`
-  and types `@<id> ` into it (`AgentCardScreen.openConsole(mc, prefill)`; the console must accept
+  and types `@<id>` into it (`AgentCardScreen.openConsole(mc, prefill)`; the console must accept
   `charTyped` right after `setScreen`, like `dev.type`); without a console it opens a message line in
   the card: a vanilla `EditBox` in kit style (focus starts SDL text input, so a real keyboard types
   into it; scrolls to the caret, clipboard, selection). Offline / off shift: no brass frame, no pulse,
@@ -495,7 +498,8 @@ hidden.
 - Shots: `tools/scenes/displays.json` (test room: wall, monitors incl. an oblique view, task
   screens incl. the cancel confirmation, crosshair hover, night) and `tools/scenes/displays_bay.json`
   (builds a bay far from any HQ, around x=1000 z=1000, with the HQ's sizes: a 7x4 east-facing wall
-  and three 3x2 monitors, framed like the HQ cameras; its setup clears that box), `node tools/shoot.mjs <scene> --port <dev> --foreman <port>`.
+  and three 3x2 monitors, framed like the HQ cameras; its setup clears that box),
+  `node tools/shoot.mjs <scene> --port <dev> --foreman <port>`.
 
 Drawing helpers shared by both (`client.monitor.DisplayDraw`): opaque flat rects/gradients in one
 custom-geometry node per screen (a 4x4 white `DynamicTexture` on a no-blend copy of the world text
@@ -518,7 +522,8 @@ and ~42 us/frame for all boards, extract + submit, rebuilds included; a full boa
   as if the Foreman sent it (e.g. `foreman.status` with `auth:"failed"`).
 - Foreman for QA (always a project-local home, your own port and **your own profile name**, since
   profiles are locked per running Foreman):
-  `npm run start -- --backend sim --profile <you>-showcase --reset --showcase --home C:\Projects\agentcraft\.agentcraft-home --port <p> --no-notify`
+  `npm run start -- --backend sim --profile <you>-showcase --reset --showcase
+  --home C:\Projects\agentcraft\.agentcraft-home --port <p> --no-notify`
   then launch the game with `AGENTCRAFT_PORT=<p>`. The sim's repo id is `sim-demo-<profile>` cut to
   24 characters (`--profile verify2-core-showcase` gives `sim-demo-verify2-core-sh`), so read it from
   the decision (`decision.repoId()`) or `s.repos()` instead of building it (decision `d3` = merge of
