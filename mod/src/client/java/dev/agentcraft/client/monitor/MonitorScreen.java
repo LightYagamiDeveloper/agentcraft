@@ -275,6 +275,8 @@ final class MonitorScreen {
 					addCentre(font, TextUtil.ellipsize(font, l, w), st.muted());
 				}
 			}
+			default -> {
+			}
 		}
 		cy0 = headerBottom + 3;
 		cy1 = by1 - PAD_BOTTOM - (caret || footer != null ? LogRows.LINE : 0);
