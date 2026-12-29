@@ -238,11 +238,11 @@ public final class DisplayDraw {
 
 	/** Linear blend of two opaque colours ({@code t} 0 = a, 1 = b). */
 	public static int mix(int a, int b, float t) {
-		t = Math.max(0f, Math.min(1f, t));
+		final float clamped = Math.max(0f, Math.min(1f, t));
 		int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
 		int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
 		int aa = (a >>> 24), ba = (b >>> 24);
-		return (Math.round(aa + (ba - aa) * t) << 24) | (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8)
-			| Math.round(ab + (bb - ab) * t);
+		return (Math.round(aa + (ba - aa) * clamped) << 24) | (Math.round(ar + (br - ar) * clamped) << 16) | (Math.round(ag + (bg - ag) * clamped) << 8)
+			| Math.round(ab + (bb - ab) * clamped);
 	}
 }

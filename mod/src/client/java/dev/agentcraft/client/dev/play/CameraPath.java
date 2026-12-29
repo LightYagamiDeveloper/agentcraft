@@ -248,13 +248,13 @@ final class CameraPath {
 		}
 
 		double apply(double u) {
-			u = Math.max(0, Math.min(1, u));
+			final double clamped = Math.max(0, Math.min(1, u));
 			return switch (this) {
-				case NONE, LINEAR -> u;
-				case IN -> u * u * u;
-				case OUT -> 1 - Math.pow(1 - u, 3);
+				case NONE, LINEAR -> clamped;
+				case IN -> clamped * clamped * clamped;
+				case OUT -> 1 - Math.pow(1 - clamped, 3);
 				// smootherstep: zero velocity and acceleration at both ends
-				case IN_OUT -> u * u * u * (u * (u * 6 - 15) + 10);
+				case IN_OUT -> clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);
 			};
 		}
 	}

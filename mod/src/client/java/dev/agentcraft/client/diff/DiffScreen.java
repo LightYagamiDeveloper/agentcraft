@@ -614,15 +614,16 @@ public final class DiffScreen extends Screen {
 	private void drawStat(GuiGraphicsExtractor g, int x, int y) {
 		int[] n = statNumbers();
 		String files = statText();
+		int cursorX = x;
 		if (n != null) {
 			String a = "+" + n[0];
 			String r = "-" + n[1];
-			g.text(font, a, x, y, UiStyle.color("paper.add_fg"), false);
-			x += font.width(a) + 4;
-			g.text(font, r, x, y, UiStyle.color("paper.del_fg"), false);
-			x += font.width(r) + 6;
+			g.text(font, a, cursorX, y, UiStyle.color("paper.add_fg"), false);
+			cursorX += font.width(a) + 4;
+			g.text(font, r, cursorX, y, UiStyle.color("paper.del_fg"), false);
+			cursorX += font.width(r) + 6;
 		}
-		g.text(font, files, x, y, ReviewKit.muted(), false);
+		g.text(font, files, cursorX, y, ReviewKit.muted(), false);
 	}
 
 	// ------------------------------------------------------------------ sidebar

@@ -128,20 +128,21 @@ public final class GoalBar implements HudElement {
 		int x = (gw - w) / 2;
 		int pl = ConnectionBanner.pillLeft;
 		int pb = ConnectionBanner.pillBottom;
-		boolean rowsMeet = pb > 0 && y < pb + 3 && y + h > 0;
+		int barY = y;
+		boolean rowsMeet = pb > 0 && barY < pb + 3 && barY + h > 0;
 		if (rowsMeet && x + w > pl - PILL_GAP) {
 			int fit = 2 * (pl - PILL_GAP - gw / 2);
 			if (fit >= Math.min(minW, wantW)) {
 				w = Math.min(w, fit);
 				x = (gw - w) / 2;
 			} else {
-				y = pb + 4;
+				barY = pb + 4;
 			}
 		}
-		if (pb > 0 && x + w > pl && y < pb) {
+		if (pb > 0 && x + w > pl && barY < pb) {
 			pillClash = true;
 		}
-		return new int[] {x, y, w};
+		return new int[] {x, barY, w};
 	}
 
 	/** While planning: the lead is planning, unless it is waiting on your answer (a question before the plan). */

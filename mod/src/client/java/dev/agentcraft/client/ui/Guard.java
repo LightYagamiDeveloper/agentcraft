@@ -58,9 +58,10 @@ public final class Guard {
 	}
 
 	private static boolean isPowerOfTen(int n) {
-		while (n >= 10 && n % 10 == 0) {
-			n /= 10;
+		int value = n;
+		while (value >= 10 && value % 10 == 0) {
+			value /= 10;
 		}
-		return n == 1;
+		return value == 1;
 	}
 }
