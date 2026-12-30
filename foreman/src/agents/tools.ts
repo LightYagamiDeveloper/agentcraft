@@ -41,7 +41,7 @@ export interface AgentTool {
   description: string;
   shape: z.ZodRawShape;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handler(args: any): Promise<ToolResult>;
+  handler(args: any): Promise<ToolResult> | ToolResult;
 }
 
 /** Names of the team tools for a role (unprefixed). */
@@ -50,7 +50,7 @@ export const TOOL_NAMES = {
   lead: ['create_task', 'request_merge'],
 } as const;
 
-function tool<S extends z.ZodRawShape>(name: string, description: string, shape: S, handler: (args: z.infer<z.ZodObject<S>>) => Promise<ToolResult>): AgentTool {
+function tool<S extends z.ZodRawShape>(name: string, description: string, shape: S, handler: (args: z.infer<z.ZodObject<S>>) => Promise<ToolResult> | ToolResult): AgentTool {
   return { name, description, shape, handler };
 }
 
@@ -86,7 +86,7 @@ export function agentTools(fm: Foreman, agentId: string, role: 'lead' | 'worker'
       'send_message',
       `Send a short message to a teammate (id or name), "lead", "all", or "user" (${userName()}; not a question — use ask_user for questions).`,
       { to: z.string().describe('agent id/name, "lead", "all" or "user"'), text: z.string().describe('the message (1-3 sentences)') },
-      async ({ to, text }) => {
+      ({ to, text }) => {
         let target = to.trim().toLowerCase();
         if (target === 'lead') target = 'marlow';
         if (!['all', 'user'].includes(target)) {
@@ -152,7 +152,7 @@ export function agentTools(fm: Foreman, agentId: string, role: 'lead' | 'worker'
         scope: z.enum(['shared', 'private']).optional(),
         mode: z.enum(['replace', 'append']).optional(),
       },
-      async ({ title, body, scope, mode }) => {
+      ({ title, body, scope, mode }) => {
         const e = fm.memory.write({ scope: scope === 'private' ? agentId : 'shared', title, body, author: agentId, mode: mode ?? 'replace' });
         fm.bus.feed('memory', `${fm.nameOf(agentId)} wrote memory: ${e.title}`, { agentId });
         return withInbox(`Saved memory ${e.id}.`);
@@ -162,7 +162,7 @@ export function agentTools(fm: Foreman, agentId: string, role: 'lead' | 'worker'
       'read_memory',
       'Read memory. With id: that note. With query: matching notes. With neither: list all notes you can see.',
       { id: z.string().optional(), query: z.string().optional() },
-      async ({ id, query }) => {
+      ({ id, query }) => {
         if (id) {
           const e = fm.memory.get(id) ?? fm.memory.get(`shared/${id}`) ?? fm.memory.get(`${agentId}/${id}`);
           if (!e || (e.scope !== 'shared' && e.scope !== agentId)) return fail(`no memory ${id}`);
@@ -188,7 +188,7 @@ export function agentTools(fm: Foreman, agentId: string, role: 'lead' | 'worker'
         title: z.string().optional(),
         description: z.string().optional(),
       },
-      async (a) => {
+      (a) => {
         const t = fm.tasks.get(a.task_id);
         if (!t) return fail(`no task ${a.task_id}. ${boardSummary(fm)}`);
         if (role === 'worker') {
@@ -225,13 +225,13 @@ export function agentTools(fm: Foreman, agentId: string, role: 'lead' | 'worker'
       'report_status',
       'Tell the team what you are doing (shown on your nameplate). One short line.',
       { activity: z.string().max(80), note: z.string().optional().describe('optional longer line for your monitor') },
-      async ({ activity, note }) => {
+      ({ activity, note }) => {
         fm.setAgent(agentId, { activity });
         if (note) fm.agentLog(agentId, 'text', note);
         return withInbox('ok');
       },
     ),
-    tool('list_tasks', 'Show the task board (ids, status, assignee, deps).', {}, async () => withInbox(boardSummary(fm))),
+    tool('list_tasks', 'Show the task board (ids, status, assignee, deps).', {}, () => withInbox(boardSummary(fm))),
   ];
 
   if (role === 'lead') {
@@ -247,7 +247,7 @@ export function agentTools(fm: Foreman, agentId: string, role: 'lead' | 'worker'
           priority: z.number().int().optional(),
           start_branch: z.string().optional().describe('only for a fetched pull request: its branch, e.g. "agentcraft/pr-12"; the worker starts from the contributor\'s commits'),
         },
-        async ({ title, description, deps, assignee, priority, start_branch }) => {
+        ({ title, description, deps, assignee, priority, start_branch }) => {
           const goal = fm.currentGoal();
           if (start_branch && !isPrBranch(start_branch)) return fail(`start_branch must be a fetched pull request branch (agentcraft/pr-<n>), not ${start_branch}`);
           let who: string | undefined;

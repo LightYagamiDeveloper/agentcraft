@@ -14,7 +14,7 @@ export function toolNames(role: 'lead' | 'worker'): string[] {
 
 /** The team tools as the "agentcraft" MCP server of one turn. */
 export function mcpServer(tools: AgentTool[]): McpSdkServerConfigWithInstance {
-  const defs = tools.map((t) => tool(t.name, t.description, t.shape, (args) => t.handler(args)));
+  const defs = tools.map((t) => tool(t.name, t.description, t.shape, (args) => Promise.resolve(t.handler(args))));
   // alwaysLoad: never hide our tools behind tool search
   return createSdkMcpServer({ name: MCP_SERVER, version: '0.1.0', tools: defs, alwaysLoad: true, instructions: `AgentCraft team tools: coordinate with teammates, ask ${userName()}, keep memory and the task board up to date.` });
 }
