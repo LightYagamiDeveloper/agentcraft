@@ -5,13 +5,14 @@ import { GIT_REDIRECT_VARS, PUSH_BLOCK_URL } from '../gitsafety.js';
 import { run, type RunResult } from './proc.js';
 
 export class GitError extends Error {
-  constructor(
-    message: string,
-    readonly result: RunResult,
-    readonly args: string[],
-  ) {
-    super(message);
+  readonly result: RunResult;
+  readonly args: string[];
+
+  constructor(message: string, result: RunResult, args: string[]) {
+    super(`${message} (git ${args.join(' ')})`);
     this.name = 'GitError';
+    this.result = result;
+    this.args = args;
   }
 }
 
