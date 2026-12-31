@@ -61,21 +61,27 @@ export class SimBackend implements Backend {
   }
 
   /** Called by main when --autostart/--showcase and no scenario has run yet. */
-  async autostart(text?: string): Promise<Goal | undefined> {
-    if (this.state.goalId) return undefined;
+  autostart(text?: string): Promise<Goal | undefined> {
+    if (this.state.goalId) return Promise.resolve(undefined);
     return this.fm.submitGoal(text ?? DEFAULT_SIM_GOAL);
   }
 
-  async submitGoal(goal: Goal): Promise<void> {
+  submitGoal(goal: Goal): Promise<void> {
     const st = this.state;
     if (st.goalId && !st.finished) {
       this.fm.setGoal(goal.id, { status: 'cancelled' });
-      throw new ClientError('the sim team is already working on a goal (restart with --reset to replay)');
+      return Promise.reject(
+        new ClientError('the sim team is already working on a goal (restart with --reset to replay)'),
+      );
     }
     if (st.finished) {
       this.fm.setGoal(goal.id, { status: 'cancelled' });
-      this.fm.bus.send('marlow', 'user', 'The simulated team only knows one script and it is done. Restart the Foreman with --reset to replay it, or use --backend claude for real work.');
-      return;
+      this.fm.bus.send(
+        'marlow',
+        'user',
+        'The simulated team only knows one script and it is done. Restart the Foreman with --reset to replay it, or use --backend claude for real work.',
+      );
+      return Promise.resolve();
     }
     st.goalId = goal.id;
     st.beat = 0;
@@ -83,6 +89,7 @@ export class SimBackend implements Backend {
     this.fm.store.markDirty();
     this.fm.setStatus({ message: `Simulated team (speed x${this.cfg.speed}) - working on ${goal.id}` });
     this.launch();
+    return Promise.resolve();
   }
 
   private launch(): void {
