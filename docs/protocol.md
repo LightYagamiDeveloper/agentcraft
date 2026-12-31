@@ -1,35 +1,51 @@
 # AgentCraft protocol v1
 
-> GENERATED from `foreman/src/protocol.ts` and `foreman/src/protocol-examples.ts` by `npm run gen:protocol-doc` (in `foreman/`). Do not edit by hand. The Java mod mirrors these shapes.
+> GENERATED from `foreman/src/protocol.ts` and `foreman/src/protocol-examples.ts` by `npm run gen:protocol-doc`
+> (in `foreman/`). Do not edit by hand. The Java mod mirrors these shapes.
 
 ## Transport
 
-- The Foreman listens on `ws://127.0.0.1:${AGENTCRAFT_PORT:-7878}`. Clients (the mod, CLI tools) connect, send `hello`, and receive a full `snapshot` followed by incremental messages. Multiple clients may be connected; every client receives every broadcast.
-- One JSON object per WebSocket **text** frame. Envelope: `{ "v": 1, "type": "<type>", "id"?: "<correlation id>", ...payload }`.
-- Client messages that carry an `id` are answered with `ack { re: id, ok, error?, result? }`. Invalid messages get `error` (and a failed `ack` if they had an id).
-- Timestamps are integer epoch milliseconds. Colors are `"#RRGGBB"`. Optional fields are omitted, never `null`. Receivers must ignore unknown fields.
+- The Foreman listens on `ws://127.0.0.1:${AGENTCRAFT_PORT:-7878}`. Clients (the mod, CLI tools) connect,
+  send `hello`, and receive a full `snapshot` followed by incremental messages. Multiple clients may be connected;
+  every client receives every broadcast.
+- One JSON object per WebSocket **text** frame. Envelope:
+  `{ "v": 1, "type": "<type>", "id"?: "<correlation id>", ...payload }`.
+- Client messages that carry an `id` are answered with `ack { re: id, ok, error?, result? }`.
+  Invalid messages get `error` (and a failed `ack` if they had an id).
+- Timestamps are integer epoch milliseconds. Colors are `"#RRGGBB"`. Optional fields are omitted, never `null`.
+  Receivers must ignore unknown fields.
 - Upserts replace the whole entity by id. `agent.log` and `feed.add` append.
-- Connections that carry any `Origin` header (browsers; also `Origin: null` from sandboxed iframes, `data:` and `file:` pages) or a Host header other than `127.0.0.1` / `localhost` / `[::1]` are rejected with HTTP 401, so a web page cannot drive your agents. Clients (the mod, CLI tools) must not send an Origin header. Heartbeat: the Foreman pings every 15 s.
+- Connections that carry any `Origin` header (browsers; also `Origin: null` from sandboxed iframes, `data:` and
+  `file:` pages) or a Host header other than `127.0.0.1` / `localhost` / `[::1]` are rejected with HTTP 401, so a
+  web page cannot drive your agents. Clients (the mod, CLI tools) must not send an Origin header. Heartbeat: the
+  Foreman pings every 15 s.
 - The mod should reconnect with backoff and re-send `hello`; the snapshot rebuilds the whole view.
 
 ## Enums
 
-- <a id="agentstate"></a>**AgentState**: `idle`, `thinking`, `reading`, `editing`, `running`, `testing`, `waiting_user`, `blocked`, `done`, `error` - What the agent is doing right now; drives nameplate dot color, particles and animation.
-- <a id="station"></a>**Station**: `desk`, `library`, `terminal`, `testbench`, `mergestation`, `meeting`, `lounge`, `user` - Where in the HQ the agent should walk to. `user` = next to the player / Decision Podium.
+- <a id="agentstate"></a>**AgentState**: `idle`, `thinking`, `reading`, `editing`, `running`, `testing`, `waiting_user`,
+  `blocked`, `done`, `error` - What the agent is doing right now; drives nameplate dot color, particles and animation.
+- <a id="station"></a>**Station**: `desk`, `library`, `terminal`, `testbench`, `mergestation`, `meeting`, `lounge`,
+  `user` - Where in the HQ the agent should walk to. `user` = next to the player / Decision Podium.
 - <a id="agentrole"></a>**AgentRole**: `lead`, `worker`
-- <a id="taskstatus"></a>**TaskStatus**: `todo`, `doing`, `review`, `done`, `blocked`, `cancelled` - Task Wall column. `cancelled` tasks are kept for history but should not be shown on the wall.
+- <a id="taskstatus"></a>**TaskStatus**: `todo`, `doing`, `review`, `done`, `blocked`, `cancelled` - Task Wall column.
+  `cancelled` tasks are kept for history but should not be shown on the wall.
 - <a id="cistatus"></a>**CiStatus**: `unknown`, `running`, `pass`, `fail`
 - <a id="logkind"></a>**LogKind**: `text`, `tool`, `result`, `error`, `diff`
 - <a id="decisionkind"></a>**DecisionKind**: `question`, `permission`, `merge`
-- <a id="decisionstatus"></a>**DecisionStatus**: `open`, `answered`, `cancelled` - `cancelled` = became moot (agent stopped, task cancelled); render like answered.
+- <a id="decisionstatus"></a>**DecisionStatus**: `open`, `answered`, `cancelled` - `cancelled` = became moot (agent
+  stopped, task cancelled); render like answered.
 - <a id="goalstatus"></a>**GoalStatus**: `planning`, `active`, `done`, `failed`, `cancelled`
-- <a id="feedkind"></a>**FeedKind**: `goal`, `plan`, `task`, `message`, `decision`, `merge`, `ci`, `memory`, `system`, `error`, `user`
+- <a id="feedkind"></a>**FeedKind**: `goal`, `plan`, `task`, `message`, `decision`, `merge`, `ci`, `memory`, `system`,
+  `error`, `user`
 - <a id="notifylevel"></a>**NotifyLevel**: `info`, `warn`, `need_user`
 - <a id="worktreestatus"></a>**WorktreeStatus**: `active`, `merged`, `abandoned`
 - <a id="backendname"></a>**BackendName**: `sim`, `claude`, `codex`
-- <a id="authstatus"></a>**AuthStatus**: `ok`, `failed`, `unknown`, `checking` - `failed` must be shown loudly (in-world banner): the claude backend cannot run.
+- <a id="authstatus"></a>**AuthStatus**: `ok`, `failed`, `unknown`, `checking` - `failed` must be shown loudly (in-world
+  banner): the claude backend cannot run.
 
-Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; permission decisions use `Allow once`, `Always allow for this agent`, `Deny`. Question decisions use agent-supplied options (may be empty: free text).
+Exact option labels: merge decisions use `Merge`, `Request changes`, `Reject`; permission decisions use `Allow once`,
+`Always allow for this agent`, `Deny`. Question decisions use agent-supplied options (may be empty: free text).
 
 ## Entities
 
@@ -669,7 +685,8 @@ Append to the activity feed.
 
 ### `diff`
 
-Reply to `diff.request` (sent only to the requesting client). Structured unified diff of worktree vs base, including uncommitted changes.
+Reply to `diff.request` (sent only to the requesting client). Structured unified diff of worktree vs base, including
+uncommitted changes.
 
 | field | type | required | notes |
 | --- | --- | --- | --- |
@@ -925,7 +942,8 @@ Message an agent (console: `@name text`) or everyone.
 
 ### `decision.answer`
 
-Answer an open decision. Merge decisions: option "Merge" merges, "Request changes" sends `text` back to the worker, "Reject" abandons the branch.
+Answer an open decision. Merge decisions: option "Merge" merges, "Request changes" sends `text` back to the worker,
+"Reject" abandons the branch.
 
 | field | type | required | notes |
 | --- | --- | --- | --- |

@@ -287,6 +287,7 @@ Poses: `AgentView.pose` is the coarse pose (WALK, SIT, LEAN, STAND); the detaile
 **Nameplates** (`Nameplate` + `PlateLayout`): an opaque kit pill with status dot + name (agent
 colour) + activity, visible within 40 blocks (also with the HUD hidden), never overlapping another
 plate on screen once settled:
+
 - Two cached variants per agent: full, and a name-only pill. Low-value plates
   (`AgentView.plateWeight()` <= 2: idle, done, off shift, Foreman offline) collapse to the pill when
   their full plate would touch another plate; the plate under the crosshair always shows in full.
@@ -391,7 +392,8 @@ except the submit nodes themselves.
   `dev.agents.fx {agent, fx: confetti|puff|sparkle|say, text?, to?}` (preview an effect),
   `dev.state.agents.exclaims` / `plateOverlapPairs`, with `AGENTCRAFT_DEV_TEST=1` also
   `dev.agents.keys {keys}` (queues SDL key events for the game window: Minecraft's real keyboard
-  path, text only while SDL text input is on, unlike `dev.type`; `tools/agents-typing.mjs` uses it), `tools/scenes/agents.json` (busy showcase) and
+path, text only while SDL text input is on, unlike `dev.type`; `tools/agents-typing.mjs` uses it),
+`tools/scenes/agents.json` (busy showcase) and
   `tools/scenes/agents-late.json` (late showcase) in the test room, `tools/agents-live.mjs` (live sim
   observer: shots + per-agent log, optional auto-answer).
 
@@ -438,6 +440,7 @@ States: off shift (centred "Off shift"), unknown agent, no Foreman yet (the agen
 the header, centre "Foreman not running", the HUD pill's wording, `DisplayText`), link lost (last
 known log dimmed + "Foreman offline" badge, "Offline" on 1-block screens), `lit=false` (smoked glass
 from the model + a quiet "off shift"/"screen off" label in room light).
+
 - **Look: warm charcoal glass**, chosen over the paper take by a side-by-side test in game
   (`dev.displays {look:"split"}` alternates them): lit paper screens read as framed notes at mid
   distance, the glass reads as a screen. Tokens `monitor_dark.*` in ui-style.json; the block
@@ -458,6 +461,7 @@ kanban of `Foreman.state().tasks()` on every connected task_board panel: Todo / 
 Done with counts (red dot when a column holds blocked cards), blocked tasks as red `card_blocked`
 cards at the top of the column where they stalled (Doing with a worktree, else Todo), cancelled
 hidden.
+
 - **Layout** (`TaskBoard`, re-planned only when tasks or the panel size change; agent changes only
   refresh card contents): column widths follow the content (an empty column is a slim lane with its
   header; a crowded column borrows width from one with slack, a small hill-climb over a card

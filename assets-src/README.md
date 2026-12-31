@@ -107,7 +107,17 @@ entries (`mix`) for glints and falloffs, so not every shipped pixel colour is li
 
 ## Cast
 
-Identity colours live in the blue-violet-magenta arc (205-330 deg hue), which the status palette leaves empty: status uses brass/gold (thinking), teal (working), clay (waiting), red (error), sage (done) and warm grey (idle). Every identity colour is >= 25 CIEDE2000 from every status colour and >= 18 from every other agent (measured by gen/cast_check.py, see `checks`), and the set alternates value (indigo dark, ice light, cobalt mid, violet mid, mulberry dark, rose light) so pairs also separate by lightness for colour-blind viewers; silhouettes (hair/hat/outfit) differ for every agent, so colour is never the only cue. Accents are neutral trims (cream, silver, ink, walnut), each >= 20 CIEDE2000 from every status colour, so nothing tinted with an accent can read as a state. Use `color` for large masses (garments, desk accents), `text_on_dark` for names on any dark surface (nameplates, tooltips, HUD) and `text_on_light` for names on paper GUI and on lit monitor / console screens (warm e-ink paper); both are derived so that the worst case over every surface they are used on (listed in `checks`) is >= 4.5:1 (and text_on_dark >= 5.5:1 on plain ink); the measured worst case per agent is in `contrast`.
+Identity colours live in the blue-violet-magenta arc (205-330 deg hue), which the status palette leaves empty: status
+uses brass/gold (thinking), teal (working), clay (waiting), red (error), sage (done) and warm grey (idle). Every
+identity colour is >= 25 CIEDE2000 from every status colour and >= 18 from every other agent (measured by
+gen/cast_check.py, see `checks`), and the set alternates value (indigo dark, ice light, cobalt mid, violet mid, mulberry
+dark, rose light) so pairs also separate by lightness for colour-blind viewers; silhouettes (hair/hat/outfit) differ for
+every agent, so colour is never the only cue. Accents are neutral trims (cream, silver, ink, walnut), each >= 20
+CIEDE2000 from every status colour, so nothing tinted with an accent can read as a state. Use `color` for large masses
+(garments, desk accents), `text_on_dark` for names on any dark surface (nameplates, tooltips, HUD) and `text_on_light`
+for names on paper GUI and on lit monitor / console screens (warm e-ink paper); both are derived so that the worst case
+over every surface they are used on (listed in `checks`) is >= 4.5:1 (and text_on_dark >= 5.5:1 on plain ink); the
+measured worst case per agent is in `contrast`.
 
 Measured: min CIEDE2000 identity-vs-status **25.2**, min agent-vs-agent **18.2**.
 

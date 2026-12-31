@@ -5,7 +5,7 @@ agents (one lead, up to five workers) on a real git repo and streams everything 
 mod over a WebSocket. The game is only a view. The Foreman owns all state, keeps working while
 Minecraft is closed, and survives restarts.
 
-```
+```text
                      ws://127.0.0.1:7878  (protocol v1, docs/protocol.md)
  Minecraft mod  <------------------------------------------------>  Foreman
  (or npm run tui)     hello -> snapshot, then upserts                  |
@@ -227,7 +227,9 @@ the same command typed directly. Anything it cannot verify asks. The lead works 
 checkout, so it may only run read-only commands without asking (a redirection like `git log > x`
 or `git diff --output=x` is a write). Programs the policy does not know, like an issue tracker's
 CLI, ask every time unless listed in `--lead-read-commands`. The list is matched by bare program
-name and applies to the lead only: a worker could put its own `bd` in front of the real one. Entries must be a bare program name plus plain words; writers, interpreters and network tools (`rm`, `git`, `bash`, `node`, `curl`, ...) are refused at startup.
+name and applies to the lead only: a worker could put its own `bd` in front of the real one.
+Entries must be a bare program name plus plain words; writers, interpreters and network tools
+(`rm`, `git`, `bash`, `node`, `curl`, ...) are refused at startup.
 
 "Always allow for this agent" stores every rule key the call needed, and each key is scoped so it
 never covers more than the prompt said (the prompt shows the scope: `"Always allow for this
@@ -308,7 +310,7 @@ spawns git with an empty environment); the policy refuses every command it can s
 
 ## State layout
 
-```
+```text
 <AGENTCRAFT_HOME>/<profile>/
   state.json             agents, tasks, decisions, repos, goals, feed, messages, sessions (atomic writes)
   foreman.json           pid/port of the Foreman running this profile
@@ -362,9 +364,14 @@ npm run check       # all of the above + protocol doc freshness
 
 ## Troubleshooting
 
-- **`port 7878 is already in use`**: another Foreman is running (`~/.agentcraft/foreman.json` and `~/.agentcraft/<profile>/foreman.json` have its pid) - or use `--port`.
-- **`profile "claude" is in use by the Foreman pid N`**: that profile already has a running Foreman; stop it or use `--profile`.
+- **`port 7878 is already in use`**: another Foreman is running (`~/.agentcraft/foreman.json` and
+  `~/.agentcraft/<profile>/foreman.json` have its pid) - or use `--port`.
+- **`profile "claude" is in use by the Foreman pid N`**: that profile already has a running Foreman; stop it or use
+  `--profile`.
 - **`... is not a repository root`**: `/repo add` the repository's top folder (the message names it).
-- **Banner says auth failed**: set `ANTHROPIC_API_KEY` (or a cloud provider switch) and restart the Foreman. With `--use-claude-login`: run `claude` and `/login`. The sim backend works without auth. Why the claude.ai login is opt-in: Anthropic does not allow third-party tools to offer it ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)); see `src/agents/claude/auth.ts`.
+- **Banner says auth failed**: set `ANTHROPIC_API_KEY` (or a cloud provider switch) and restart the Foreman.
+  With `--use-claude-login`: run `claude` and `/login`. The sim backend works without auth. Why the claude.ai login is
+  opt-in: Anthropic does not allow third-party tools to offer it
+  ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)); see `src/agents/claude/auth.ts`.
 - **Merge refused: uncommitted changes**: commit or stash in your checkout, then choose Merge again (the decision re-opened).
 - **Reset the demo repo**: `node sandbox/create-demo.mjs --force`.

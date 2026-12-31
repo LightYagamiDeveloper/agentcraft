@@ -47,6 +47,27 @@ for (const [name, schema] of Object.entries(ENUMS)) NAMES.set(schema, name);
 
 const anchor = (name: string) => `#${name.toLowerCase()}`;
 
+const wrapText = (text: string, width = 120, contPrefix = ''): string[] => {
+  if (text.length <= width) return [text];
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length > width && cur) {
+      lines.push(cur);
+      cur = contPrefix + w;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+};
+const pushWrapped = (out: string[], text: string, contPrefix = ''): void => {
+  for (const line of wrapText(text, 120, contPrefix)) out.push(line);
+};
+
 function typeOf(s: AnySchema): { type: string; optional: boolean; desc?: string } {
   let cur = s;
   let optional = false;
@@ -129,24 +150,58 @@ function build(): string {
   const out: string[] = [];
   out.push(`# AgentCraft protocol v${P.PROTOCOL_VERSION}`);
   out.push('');
-  out.push('> GENERATED from `foreman/src/protocol.ts` and `foreman/src/protocol-examples.ts` by `npm run gen:protocol-doc` (in `foreman/`). Do not edit by hand. The Java mod mirrors these shapes.');
+  out.push(
+    '> GENERATED from `foreman/src/protocol.ts` and `foreman/src/protocol-examples.ts` by `npm run gen:protocol-doc`',
+  );
+  out.push('> (in `foreman/`). Do not edit by hand. The Java mod mirrors these shapes.');
   out.push('');
   out.push('## Transport');
   out.push('');
-  out.push(`- The Foreman listens on \`ws://127.0.0.1:\${AGENTCRAFT_PORT:-7878}\`. Clients (the mod, CLI tools) connect, send \`hello\`, and receive a full \`snapshot\` followed by incremental messages. Multiple clients may be connected; every client receives every broadcast.`);
+  out.push(
+    `- The Foreman listens on \`ws://127.0.0.1:\${AGENTCRAFT_PORT:-7878}\`. Clients (the mod, CLI tools) connect,`,
+  );
+  out.push(
+    '  send `hello`, and receive a full `snapshot` followed by incremental messages. Multiple clients may be connected;',
+  );
+  out.push('  every client receives every broadcast.');
   // eslint-disable-next-line xss/no-mixed-html -- plain text output / escaped content; not untrusted HTML sink
-  out.push('- One JSON object per WebSocket **text** frame. Envelope: `{ "v": 1, "type": "<type>", "id"?: "<correlation id>", ...payload }`.');
-  out.push('- Client messages that carry an `id` are answered with `ack { re: id, ok, error?, result? }`. Invalid messages get `error` (and a failed `ack` if they had an id).');
-  out.push('- Timestamps are integer epoch milliseconds. Colors are `"#RRGGBB"`. Optional fields are omitted, never `null`. Receivers must ignore unknown fields.');
+  out.push(
+    '- One JSON object per WebSocket **text** frame. Envelope:',
+  );
+  out.push('  `{ "v": 1, "type": "<type>", "id"?: "<correlation id>", ...payload }`.');
+  out.push(
+    '- Client messages that carry an `id` are answered with `ack { re: id, ok, error?, result? }`.',
+  );
+  out.push('  Invalid messages get `error` (and a failed `ack` if they had an id).');
+  out.push(
+    '- Timestamps are integer epoch milliseconds. Colors are `"#RRGGBB"`. Optional fields are omitted, never `null`.',
+  );
+  out.push('  Receivers must ignore unknown fields.');
   out.push('- Upserts replace the whole entity by id. `agent.log` and `feed.add` append.');
-  out.push('- Connections that carry any `Origin` header (browsers; also `Origin: null` from sandboxed iframes, `data:` and `file:` pages) or a Host header other than `127.0.0.1` / `localhost` / `[::1]` are rejected with HTTP 401, so a web page cannot drive your agents. Clients (the mod, CLI tools) must not send an Origin header. Heartbeat: the Foreman pings every 15 s.');
+  out.push(
+    '- Connections that carry any `Origin` header (browsers; also `Origin: null` from sandboxed iframes, `data:` and',
+  );
+  out.push(
+    '  `file:` pages) or a Host header other than `127.0.0.1` / `localhost` / `[::1]` are rejected with HTTP 401, so a',
+  );
+  out.push(
+    '  web page cannot drive your agents. Clients (the mod, CLI tools) must not send an Origin header. Heartbeat: the',
+  );
+  out.push('  Foreman pings every 15 s.');
   out.push('- The mod should reconnect with backoff and re-send `hello`; the snapshot rebuilds the whole view.');
   out.push('');
   out.push('## Enums');
   out.push('');
-  for (const [name, s] of Object.entries(ENUMS)) out.push(enumLine(name, s));
+  for (const [name, s] of Object.entries(ENUMS)) pushWrapped(out, enumLine(name, s), '  ');
   out.push('');
-  out.push('Exact option labels: merge decisions use ' + P.MERGE_OPTIONS.map((o) => `\`${o}\``).join(', ') + '; permission decisions use ' + P.PERMISSION_OPTIONS.map((o) => `\`${o}\``).join(', ') + '. Question decisions use agent-supplied options (may be empty: free text).');
+  pushWrapped(
+    out,
+    'Exact option labels: merge decisions use ' +
+      P.MERGE_OPTIONS.map((o) => `\`${o}\``).join(', ') +
+      '; permission decisions use ' +
+      P.PERMISSION_OPTIONS.map((o) => `\`${o}\``).join(', ') +
+      '. Question decisions use agent-supplied options (may be empty: free text).',
+  );
   out.push('');
   out.push('## Entities');
   out.push('');
@@ -162,7 +217,7 @@ function build(): string {
     for (const [type, { schema, doc }] of Object.entries(reg)) {
       out.push(`### \`${type}\``);
       out.push('');
-      out.push(doc);
+      pushWrapped(out, doc);
       out.push('');
       out.push(table(schema, ['v', 'type']));
       out.push('');

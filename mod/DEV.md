@@ -102,6 +102,7 @@ without `-Dev`). The name the agents call you comes from the Foreman (`--user-na
 foreman/README.md) and reaches the mod in `foreman.status`.
 
 ### Focus behaviour (what was verified)
+
 `RenderSystemMixin` sets the SDL hints `SDL_WINDOW_ACTIVATE_WHEN_SHOWN=0`,
 `SDL_WINDOW_ACTIVATE_WHEN_RAISED=0` and `SDL_FORCE_RAISEWINDOW=0` before SDL starts. SDL3 then shows
 the window with `SWP_NOACTIVATE`. Verified on Windows 11: after launch, `GetForegroundWindow()` was
@@ -119,6 +120,7 @@ starts at `CLIENT_STARTED`, before the world loads, so `dev.ping` works during l
 
 **Protocol.** Each frame carries one JSON object (text frames; binary frames holding UTF-8 JSON are
 treated the same, other binary frames get an `ok:false` reply).
+
 - Request: `{"id":"7","type":"dev.camera", ...fields}`. `id`, `type` and `timeoutMs` are reserved
   names, so never use them as payload field names.
   - `id` (optional) is a string or a number and is echoed back **exactly as sent** (`7` stays a number).
@@ -178,7 +180,9 @@ treated the same, other binary frames get an `ok:false` reply).
 | `dev.displays` | `look?` = `paper` / `dark` / `split`, `reset?` | Monitor look (default dark; split alternates per monitor for comparisons), every laid-out monitor screen `{pos, agent, mode, style, size, ppb, rows, ageMs}`, and `stats` = display CPU cost per frame since the last reset (`monitor`/`board`: `usPerFrame`, `callsPerFrame`, `rebuilds`) |
 | `dev.taskwall` | `open?` (task id), `press?` (button id), `aim?` (task id), `board?` ("x y z" origin for `aim`), `lightFloor?` (0-15), `ppb?` (0-256, 0 = auto), `relayout?` | Task Wall boards and their cards (column counts, widths and cards per row, hidden ids, card positions, size full/brief/compact, title lines, state dot, glowing, `layoutUs` of the last re-plan). `lightFloor`/`ppb` override the block-light floor and the pixel density for A/B shots, `relayout` forces a re-plan. `open` opens that task's screen, `press` presses a button in the open task screen (`prev next retry prioritize reassign cancel to:<agent>`), `aim` returns the world point of a card and an eye 2.5 blocks in front (then `dev.camera` + `dev.key {mapping:"key.use"}` clicks it the real way; use `mode:"creative"`, spectators cannot click) |
 
-Registered screens (`dev.screen {open}`): `creative_agentcraft` (creative inventory on the AgentCraft tab), `agent` (agent card: last clicked agent, else whoever needs you), `task` (task detail: the last task opened, else the first doing one). Phase 3 features add theirs (see mod/FEATURES.md).
+Registered screens (`dev.screen {open}`): `creative_agentcraft` (creative inventory on the AgentCraft tab),
+`agent` (agent card: last clicked agent, else whoever needs you), `task` (task detail: the last task opened, else the
+first doing one). Phase 3 features add theirs (see mod/FEATURES.md).
 
 ### Extending it from other mod code (client side)
 
@@ -196,6 +200,7 @@ FrameScheduler.when(() -> condition, minFrames, stableFrames, timeoutMs, "what")
 FrameScheduler.msSinceLastFrame(); FrameScheduler.stalled();      // render-thread liveness, any thread
 DevBridge.invoke("dev.screen", req);                               // run a registered command from mod code (dev.play timelines)
 ```
+
 Register in `onInitializeClient`. Built-ins are registered when the bridge starts, so a later
 `register` with the same name replaces a built-in. Throw `DevBridge.DevException` for user errors
 (sent back verbatim); any other exception becomes `internal error: ...` and is logged.
@@ -209,6 +214,7 @@ capture) films it. Code: `client.dev.play` (`ShotPlayer`, `CameraPath`, `Timelin
 hooks in `MinecraftMixin`; shot files and their format: `tools/shots/README.md`.
 
 Per loop iteration, on the render thread:
+
 1. `Minecraft.runTick` HEAD (before the client ticks): the first call starts the clock; every
    timeline event with `t <= elapsed` runs, so its effect is in this frame.
 2. `Minecraft.renderFrame` HEAD (after the ticks): the path is sampled and the player is snapped
@@ -228,6 +234,7 @@ time that passed). Path steps now follow the frame intervals (16.59-16.78 ms in 
 t = 0 is the predicted present time of the shot's first frame.
 
 **Camera paths** (`camera` field, also `dev.play.pose`):
+
 - `keys`: keyframes `{t, x,y,z, yaw,pitch | lookAt:{x,y,z}, fov?, ease?}` or `{t, anchor}` (eye
   position; `cam_*` anchors are eyes, other anchors feet + 1.62). A time-based (non-uniform)
   Catmull-Rom spline (cubic Hermite, tangents `(v[i+1]-v[i-1])/(t[i+1]-t[i-1])`); `easeEnds`
@@ -263,7 +270,7 @@ orbit take had one 33.5 ms hitch followed by two 8.3 ms frames: the camera follo
 
 Feature map and APIs for Phase 3: **mod/FEATURES.md**. This section records how it works and why.
 
-```
+```text
 common (src/main)                          client (src/client)
   AgentCraft          registries + init      AgentCraftClient -> ClientFeatures (one init() per feature)
   block/              16 blocks, BEs, items  foreman/   link (java.net.http WS), Protocol records, ForemanState, Foreman facade
@@ -274,6 +281,7 @@ common (src/main)                          client (src/client)
 ```
 
 ### Foreman link
+
 `client.foreman.ForemanLink`: `java.net.http` WebSocket to `ws://127.0.0.1:${AGENTCRAFT_PORT:-7878}`
 (no Origin header; the Foreman refuses any). On open it sends `hello`; the `snapshot` reply makes the
 link `synced`. Frames are reassembled and parsed on the link's own daemon threads and applied to
@@ -289,6 +297,7 @@ backoff (about 3 s in the Phase 2 test). The model keeps the last known state wh
 "Reconnecting to the Foreman".
 
 ### Agents: client-side entities (architecture A), decided by measurement
+
 Two options were prototyped in the Phase 2 test room on the same six anchor-to-anchor routes
 (a temporary `dev.proto.ab` command, removed after the measurement; raw data in
 `artifacts/logs/proto-ab-final.json`):
@@ -332,6 +341,7 @@ player renderer at submit time. Clicks on agents are consumed client-side (never
 which does not know them).
 
 #### Compatibility: entity tick culling (Entity Culling)
+
 Mods that skip ticking entities the player can't see would freeze agents, because an agent only
 moves when it advances. The best known is Entity Culling (tr7zw), whose `tickCulling` is on by default:
 an agent walking out of view stopped mid-route. So `AgentManager` (END_CLIENT_TICK) offers every agent
@@ -350,6 +360,7 @@ give it a task so it walks to a desk), and confirm that it still arrives, `entit
 and `catchUpAdvances` grows by about 20 per agent per second.
 
 ### Nameplates: declutter and occlusion (fix round)
+
 The verifier found plates unreadable whenever agents shared a station (the lounge at every session
 start): a full plate is up to 126 GUI px (3.15 blocks) wide, lounge slots are 1.4 blocks apart, all
 plate backgrounds were translucent and drawn after all (opaque) text, so side-by-side plates
@@ -380,6 +391,7 @@ no run longer than ~0.25 s (mid re-arrangement), always drawn cleanly in rank or
 looking away (the verifier measured 1400-1500 before this change).
 
 ### Anchors and the test room
+
 `layout.Anchors` holds the published layout (an immutable snapshot, readable from any thread) and
 saves it as `agentcraft-anchors.json` in the world folder; it is loaded again whenever the HQ world
 starts. `/agentcraft hq [builder]` runs an `hq.HqBuilder`, publishes its anchors and moves the world
@@ -395,6 +407,7 @@ their faces), plus a sample row of all 16 blocks between vanilla reference block
 uses them.
 
 ### Blocks
+
 All 16 blocks of the assets-src block contract are registered (`block.ModBlocks`) with block items
 and the "AgentCraft Studio" creative tab (`block.ModItems`, translation key `itemGroup.agentcraft`).
 Facing blocks face the placer (vanilla lectern rule), luminance follows the contract, thin or
@@ -405,6 +418,7 @@ memory_archive. Their BERs are empty Phase 3 hooks, except the monitor's placeho
 name on the screen).
 
 ### Phase 2 gotchas
+
 - **Render layers need no registration in 26.x**: every baked quad picks solid, cutout or
   translucent from its sprite's transparency (`ChunkSectionLayer.byTransparency`). There is no
   BlockRenderLayerMap any more.
@@ -457,6 +471,7 @@ node tools/devcli.mjs quit                         # saves; waits for the bridge
 node tools/shoot.mjs tools/scenes/phase1.json [--only a,b] [--manifest out.json] [--verbose]
 node tools/record.mjs tools/shots/hq_orbit.json [more.json] [--hold 3000] [--stills 1,3] [--window 2560x1440]   # play shots for OBS (tools/shots/README.md)
 ```
+
 `devcli` prints the JSON reply and exits 1 on `ok:false`. `--port` overrides the port. `--timeout`
 sets the connect timeout in seconds. `devcli release` hands the view back after dev camera use.
 `tools/lib/devclient.mjs` exports `DevClient` (`connect`, `request`, `call`, `waitInWorld`,
@@ -478,6 +493,7 @@ previous shot's FOV.
 GRADLE_USER_HOME=C:/Projects/agentcraft/.gradle-home ./gradlew mcSources   # genSources + unpack into mod/build/mcsrc
 grep -rn "class LevelRenderer" mod/build/mcsrc/net/minecraft
 ```
+
 `gradlew clean` deletes `mod/build/mcsrc` with the rest of `build/`; run `mcSources` again after a
 clean (about a minute).
 Fabric API module sources are in the official maven, for example

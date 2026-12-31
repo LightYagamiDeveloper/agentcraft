@@ -66,6 +66,7 @@ Paper monitor tokens (`monitor.*`, the first take; still shipped, e.g. for paper
 | `diff_ctx` | `#655E55` | on screen | 4.8:1 | diff context lines |
 
 Rules:
+
 - Draw the text full-bright like the screen face (`LightCoordsUtil.FULL_BRIGHT`, 15728880) and with
   `Font.DisplayMode.POLYGON_OFFSET`, unshadowed, so it never dims at night and never z-fights the screen face.
 - Newest line at the bottom, auto-scroll; when the log is longer than the screen, fade the top line to 50 % alpha.
@@ -125,7 +126,10 @@ colours (name tint, scarf, desk accent). The two palettes are disjoint by constr
 | done | `#8FA98B` |
 
 Agent names: `text_on_dark` / `text_on_light` are derived per agent (gen/cast_check.py) so that the worst case
-over **every** surface the name is drawn on stays >= 4.5:1. Dark surfaces: nameplate over a bright wall `#3E3C3B`, ink (HUD, console) `#1F1E1D`, tooltip `#2B2927`. Light surfaces: cream panel `#F4EFE6`, panel highlight / field `#FFFBF4`, paper inset / done card `#E9E1D3`, panel shade / inactive tab `#E3DACB`, monitor screen (paper) `#EDE5D7`, monitor scanline `#E7DECE`.
+over **every** surface the name is drawn on stays >= 4.5:1. Dark surfaces: nameplate over a bright wall `#3E3C3B`, ink
+(HUD, console) `#1F1E1D`, tooltip `#2B2927`. Light surfaces: cream panel `#F4EFE6`, panel highlight / field `#FFFBF4`,
+paper inset / done card `#E9E1D3`, panel shade / inactive tab `#E3DACB`, monitor screen (paper) `#EDE5D7`, monitor
+scanline `#E7DECE`.
 Measured minimum over all agents: 4.54:1 on dark, 4.51:1 on light.
 
 | agent | identity | name on dark | name on paper |
