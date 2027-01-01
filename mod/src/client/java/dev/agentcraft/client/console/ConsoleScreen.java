@@ -829,7 +829,7 @@ public class ConsoleScreen extends Screen {
 		return y - 2;
 	}
 
-	private void drawPopup(GuiGraphicsExtractor g, int bottom, int mouseX, int mouseY) {
+	private void drawPopup(GuiGraphicsExtractor g, int bottom) {
 		int n = Math.min(MAX_POPUP, completions.size());
 		popupCount = n;
 		popupRowH = 11;

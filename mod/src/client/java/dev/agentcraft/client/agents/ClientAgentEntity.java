@@ -27,7 +27,6 @@ public class ClientAgentEntity extends AgentEntity implements ClientAvatarEntity
 	private final TickGate gate = new TickGate();
 	private PlayerSkin skin;
 	private float headYaw;
-	private float headPitch;
 	private boolean headSet;
 
 	public ClientAgentEntity(ClientLevel level, String agentId, PlayerSkin skin) {
@@ -45,7 +44,6 @@ public class ClientAgentEntity extends AgentEntity implements ClientAvatarEntity
 	/** Absolute head yaw and pitch for this tick (set by {@link AgentLife}; vanilla interpolates). */
 	void setHeadLook(float yaw, float pitch) {
 		headYaw = yaw;
-		headPitch = pitch;
 		headSet = true;
 		this.yHeadRot = yaw;
 		this.setXRot(pitch);

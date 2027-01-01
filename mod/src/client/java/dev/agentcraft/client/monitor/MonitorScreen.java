@@ -147,7 +147,7 @@ final class MonitorScreen {
 		this.agentSeq = agentSeq;
 		this.connectText = connect;
 		Font font = Minecraft.getInstance().font;
-		geometry(font);
+		geometry();
 		header(font, s);
 		long oldNewest = newestKey;
 		float added = rows(font, s, oldNewest);
@@ -165,7 +165,7 @@ final class MonitorScreen {
 		return DisplayText.noData(s);
 	}
 
-	private void geometry(Font font) {
+	private void geometry() {
 		float b = ppb * 2f / 16f; // 2-texel bezel on the panel's outer edges
 		bx0 = b;
 		by0 = b;

@@ -53,7 +53,7 @@ final class DiffFixtures {
 			");"}));
 		files.add(deleted("src/auth/legacy-tokens.json.ts", 18));
 		files.add(new DiffFile("src/web/components/very/deeply/nested/folder/structure/LoginButtonWithProviderIcons.tsx",
-			"src/web/components/LoginButton.tsx", DiffFileStatus.RENAMED, false, 2, 1, List.of(hunk(3, 4, 3, 5, new String[] {
+			"src/web/components/LoginButton.tsx", DiffFileStatus.RENAMED, false, 2, 1, List.of(hunk(3, 3, new String[] {
 				" export function LoginButton() {",
 				"-  return <button>Log in</button>;",
 				"+  return <button className=\"login\">",
@@ -87,7 +87,7 @@ final class DiffFixtures {
 	}
 
 	private static DiffFile modified(String path, int start, String[] lines) {
-		DiffHunk h = hunk(start, 0, start, 0, lines);
+		DiffHunk h = hunk(start, start, lines);
 		int a = 0;
 		int d = 0;
 		for (DiffLine l : h.lines()) {
@@ -105,7 +105,7 @@ final class DiffFixtures {
 		for (int i = 0; i < lines.length; i++) {
 			p[i] = "+" + lines[i];
 		}
-		return new DiffFile(path, null, DiffFileStatus.ADDED, false, lines.length, 0, List.of(hunk(0, 0, 1, lines.length, p)));
+		return new DiffFile(path, null, DiffFileStatus.ADDED, false, lines.length, 0, List.of(hunk(0, 1, p)));
 	}
 
 	private static DiffFile deleted(String path, int n) {
@@ -113,10 +113,10 @@ final class DiffFixtures {
 		for (int i = 0; i < n; i++) {
 			p[i] = "-  \"token_" + i + "\": \"" + Integer.toHexString(0x5eed1234 * (i + 7)) + "\",";
 		}
-		return new DiffFile(path, null, DiffFileStatus.DELETED, false, 0, n, List.of(hunk(1, n, 0, 0, p)));
+		return new DiffFile(path, null, DiffFileStatus.DELETED, false, 0, n, List.of(hunk(1, 0, p)));
 	}
 
-	private static DiffHunk hunk(int oldStart, int oldLines, int newStart, int newLines, String[] raw) {
+	private static DiffHunk hunk(int oldStart, int newStart, String[] raw) {
 		List<DiffLine> out = new ArrayList<>();
 		int o = Math.max(1, oldStart);
 		int n = Math.max(1, newStart);

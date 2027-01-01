@@ -6,7 +6,6 @@ written without timestamps so re-running a generator produces byte-identical fil
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
 
 from PIL import Image
@@ -110,10 +109,6 @@ def write_json(path: Path, data, compact=False):
         else:
             json.dump(data, f, indent=2)
             f.write("\n")
-
-
-def rng(seed) -> random.Random:
-    return random.Random(seed)
 
 
 def paint_grid(img: Image.Image, x0: int, y0: int, rows, legend, transparent=".", skip=" "):

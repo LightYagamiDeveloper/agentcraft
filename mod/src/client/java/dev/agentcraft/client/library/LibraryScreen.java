@@ -271,7 +271,7 @@ public final class LibraryScreen extends Screen {
 		animate();
 		Panels.panel(g, px, py, pw, ph);
 		drawHeader(g);
-		drawTabs(g, mx, my);
+		drawTabs(g);
 		drawList(g, mx, my);
 		drawReader(g, mx, my);
 		drawFooter(g);
@@ -292,7 +292,7 @@ public final class LibraryScreen extends Screen {
 		g.text(font, right, ix + iw - 5 - font.width(right), iy + 3, ReviewKit.muted(), false);
 	}
 
-	private void drawTabs(GuiGraphicsExtractor g, int mx, int my) {
+	private void drawTabs(GuiGraphicsExtractor g) {
 		tabRects.clear();
 		tabScopes.clear();
 		int y = iy + 18;

@@ -533,7 +533,7 @@ public final class AgentCardScreen extends Screen {
 		return y + bh + 6;
 	}
 
-	private static String optionLabel(Decision d, String opt) {
+	private static String optionLabel(String opt) {
 		return Protocol.REQUEST_CHANGES.equals(opt) ? opt + "…" : opt;
 	}
 

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from common import PALETTE, hex2rgba, pc
-from skinlib import Skin as Skin  # re-export
 
 
 def T(group, name):

@@ -54,7 +54,8 @@ public class TaskScreen extends Screen {
 	private String latestAgent = "";
 	private long latestSeq = Long.MIN_VALUE;
 	private @Nullable LogEntry latest;
-	private int px, py, ph;
+	private int px;
+	private int py;
 
 	private record Btn(String id, String label, int x, int y, int w, int h, boolean primary, boolean enabled, @Nullable String agent) {
 		boolean hit(double mx, double my) {
@@ -191,7 +192,6 @@ public class TaskScreen extends Screen {
 		px = (width - W) / 2;
 		py = Math.max(4, (height - h - CHIPS_H - FEEDBACK_H) / 2);
 		h += extra;
-		ph = h;
 		Panels.panel(g, px, py, W, h);
 		int x = px + pad.left();
 		int y = py + pad.top();

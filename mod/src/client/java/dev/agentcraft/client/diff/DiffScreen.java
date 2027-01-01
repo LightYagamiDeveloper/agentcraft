@@ -449,7 +449,7 @@ public final class DiffScreen extends Screen {
 
 	// ------------------------------------------------------------------ header
 
-	private void drawHeader(GuiGraphicsExtractor g, int mx, int my) {
+	private void drawHeader(GuiGraphicsExtractor g) {
 		Decision d = decision();
 		Task t = task();
 		Worktree w = worktreeInfo();
