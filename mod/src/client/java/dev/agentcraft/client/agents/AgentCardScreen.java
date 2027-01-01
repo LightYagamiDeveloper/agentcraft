@@ -193,41 +193,78 @@ public final class AgentCardScreen extends Screen {
 	// ---------------------------------------------------------------- content + layout
 
 	private void refresh(ForemanState st) {
+		if (hasChanged(st)) {
+			applyState(st);
+		}
+		syncTransientUi();
+	}
+
+	private boolean hasChanged(ForemanState st) {
 		int n = st.logCount(agentId);
 		AgentView v = view();
 		String want = v != null ? v.awaitingDecision : null;
-		boolean changed = st.revision() != revision || n != logCount || !java.util.Objects.equals(want, ownedId);
-		if (changed) {
-			revision = st.revision();
-			logCount = n;
-			ownedId = want;
-			logs.clear();
-			List<LogEntry> all = st.logs(agentId);
-			logs.addAll(all.subList(Math.max(0, all.size() - 6), all.size()));
-			owned = want != null ? st.decision(want) : null;
-			if (owned != null && !owned.isOpen()) {
-				owned = null;
-			}
-			filed.clear();
-			for (Decision d : st.openDecisions()) {
-				if (d.agentId().equals(agentId) && !AgentManager.owner(st, d).equals(agentId) && filed.size() < 2) {
-					filed.add(d);
+		return st.revision() != revision || n != logCount || !java.util.Objects.equals(want, ownedId);
+	}
+
+	private void applyState(ForemanState st) {
+		AgentView v = view();
+		String want = v != null ? v.awaitingDecision : null;
+		revision = st.revision();
+		logCount = st.logCount(agentId);
+		ownedId = want;
+		refreshLogs(st);
+		refreshOwnedDecision(st, want);
+		refreshFiledDecisions(st);
+		refreshDecisionText();
+	}
+
+	private void refreshLogs(ForemanState st) {
+		logs.clear();
+		List<LogEntry> all = st.logs(agentId);
+		logs.addAll(all.subList(Math.max(0, all.size() - 6), all.size()));
+	}
+
+	private void refreshOwnedDecision(ForemanState st, @Nullable String want) {
+		owned = want != null ? st.decision(want) : null;
+		if (owned != null && !owned.isOpen()) {
+			owned = null;
+		}
+	}
+
+	private void refreshFiledDecisions(ForemanState st) {
+		filed.clear();
+		for (Decision d : st.openDecisions()) {
+			if (isFiledDecision(st, d)) {
+				filed.add(d);
+				if (filed.size() >= 2) {
+					return;
 				}
-			}
-			decisionLines.clear();
-			decisionContext = null;
-			if (owned != null) {
-				Font font = this.font;
-				int avail = W - Kit.padding("panel_paper").left() - Kit.padding("panel_paper").right() - 12;
-				List<String> lines = TextUtil.wrapPlain(font, owned.question(), avail);
-				if (lines.size() > 2) {
-					String rest = String.join(" ", lines.subList(1, lines.size()));
-					lines = List.of(lines.get(0), TextUtil.ellipsize(font, rest, avail));
-				}
-				decisionLines.addAll(lines);
-				decisionContext = contextLine(owned);
 			}
 		}
+	}
+
+	private boolean isFiledDecision(ForemanState st, Decision d) {
+		return d.agentId().equals(agentId) && !AgentManager.owner(st, d).equals(agentId);
+	}
+
+	private void refreshDecisionText() {
+		decisionLines.clear();
+		decisionContext = null;
+		if (owned == null) {
+			return;
+		}
+		Font textFont = this.font;
+		int avail = W - Kit.padding("panel_paper").left() - Kit.padding("panel_paper").right() - 12;
+		List<String> lines = TextUtil.wrapPlain(textFont, owned.question(), avail);
+		if (lines.size() > 2) {
+			String rest = String.join(" ", lines.subList(1, lines.size()));
+			lines = List.of(lines.get(0), TextUtil.ellipsize(textFont, rest, avail));
+		}
+		decisionLines.addAll(lines);
+		decisionContext = contextLine(owned);
+	}
+
+	private void syncTransientUi() {
 		if (feedbackFor != null && (owned == null || !owned.id().equals(feedbackFor))) {
 			closeField(); // the decision was answered meanwhile
 		}

@@ -171,7 +171,7 @@ export function runTrustedRepoTestCommand(commandLine: string, opts: TrustedRepo
   }
   const isWin = process.platform === 'win32';
   const child = isWin
-    ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', commandLine], {
+    ? spawn(process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/c', commandLine], {
         cwd: opts.cwd,
         env: opts.env ?? process.env,
         windowsHide: true,

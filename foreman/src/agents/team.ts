@@ -291,7 +291,10 @@ export class TeamBackend implements Backend {
     this.fm.setStatus({ auth: 'checking', message: `Checking ${engines.map((e) => e.label).join(' and ')} access...` });
     const accounts: string[] = [];
     for (const engine of engines) {
-      const r = await engine.checkAuth().catch((e: Error): { ok: false; message: string } => ({ ok: false, message: `${engine.label} check failed: ${e.message}` }));
+      const r = await engine.checkAuth().catch((e: unknown): { ok: false; message: string } => {
+        const message = e instanceof Error ? e.message : String(e);
+        return { ok: false, message: `${engine.label} check failed: ${message}` };
+      });
       if (!r.ok) {
         this.markAuthFailed(r.message);
         return false;
@@ -547,7 +550,7 @@ export class TeamBackend implements Backend {
     this.tickTimer = setTimeout(() => {
       this.tickTimer = undefined;
       this.schedule().catch((e: unknown) => {
-        this.fm.log.error(`scheduler: ${(e as Error).stack ?? e}`);
+        this.fm.log.error(`scheduler: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
         this.retryLater();
       });
     }, 50);
@@ -860,9 +863,13 @@ export class TeamBackend implements Backend {
       if (a?.taskId === job.taskId) this.fm.setAgent(agentId, { state: 'idle', station: 'lounge', activity: 'task cancelled', taskId: null, worktree: null });
     } else if (reason === 'timeout') {
       this.fm.agentLog(agentId, 'error', `turn timed out after ${TURN_TIMEOUT_MS / 60_000} min`);
-      await this.afterTurn(job, { isError: true, subtype: 'timeout', errors: ['turn timed out'] }).catch((e: unknown) => { this.fm.log.error(`afterTurn ${agentId}: ${(e as Error).stack ?? e}`); });
+      await this.afterTurn(job, { isError: true, subtype: 'timeout', errors: ['turn timed out'] }).catch((e: unknown) => {
+        this.fm.log.error(`afterTurn ${agentId}: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
+      });
     } else {
-      await this.afterTurn(job, stats).catch((e: unknown) => { this.fm.log.error(`afterTurn ${agentId}: ${(e as Error).stack ?? e}`); });
+      await this.afterTurn(job, stats).catch((e: unknown) => {
+        this.fm.log.error(`afterTurn ${agentId}: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
+      });
     }
     this.pump(agentId);
     // the user's messages that came after the agent's last tool call: answer them now
